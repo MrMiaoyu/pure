@@ -189,7 +189,7 @@ import { Pagination } from '@/types/global'
 import type { SelectOptionData } from '@arco-design/web-vue/es/select/interface'
 import type { TableColumnData } from '@arco-design/web-vue/es/table/interface'
 import cloneDeep from 'lodash/cloneDeep'
-import Sortable from 'sortablejs'
+import Sortable, { SortableEvent } from 'sortablejs'
 
 type SizeProps = 'mini' | 'small' | 'medium' | 'large'
 type Column = TableColumnData & { checked?: true }
@@ -369,7 +369,7 @@ const popupVisibleChange = (val: boolean) => {
     nextTick(() => {
       const el = document.getElementById('tableSetting') as HTMLElement
       const sortable = new Sortable(el, {
-        onEnd(e: any) {
+        onEnd(e: SortableEvent) {
           const { oldIndex, newIndex } = e
           exchangeArray(cloneColumns.value, oldIndex, newIndex)
           exchangeArray(showColumns.value, oldIndex, newIndex)

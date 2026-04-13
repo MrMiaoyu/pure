@@ -158,7 +158,7 @@ const { t } = useI18n()
 const appStore = useAppStore()
 const userStore = useUserStore()
 const { logout } = useUser()
-const { changeLocale, currentLocale }: any = useLocale()
+const { changeLocale, currentLocale } = useLocale()
 const { isFullscreen, toggle: toggleFullScreen } = useFullscreen()
 const locales = [...LOCALE_OPTIONS]
 const avatar = computed(() => {
