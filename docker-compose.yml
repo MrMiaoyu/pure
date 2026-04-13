@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  # 生产环境服务
+  vue-admin-arco-prod:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: vue-admin-arco-prod
+    ports:
+      - "80:80"
+    restart: unless-stopped
+    networks:
+      - vue-admin-network
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:80"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # 开发环境服务（可选）
+  vue-admin-arco-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    container_name: vue-admin-arco-dev
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+    restart: unless-stopped
+    networks:
+      - vue-admin-network
+
+networks:
+  vue-admin-network:
+    driver: bridge
