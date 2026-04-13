@@ -1,126 +1,170 @@
 <template>
   <a-menu mode="horizontal" :selected-keys="selectedKey" @menu-item-click="handleMenuClick">
     <template v-for="item in menuTree" :key="item.name">
-      <a-menu-item v-if="!item.children || item.children.length === 0" :key="item.name">
-        <template #icon>
-          <component :is="getIcon(item)" v-if="item.meta?.icon" />
-        </template>
-        {{ t(item.meta?.locale || '') }}
-      </a-menu-item>
-      <a-sub-menu v-else :key="item.name" trigger="hover">
-        <template #icon>
-          <component :is="getIcon(item)" v-if="item.meta?.icon" />
-        </template>
-        <template #title>
-          {{ t(item.meta?.locale || '') }}
-        </template>
-        <a-menu-item v-for="child in item.children" :key="child.name">
-          <template #icon>
-            <component :is="getIcon(child)" v-if="child.meta?.icon" />
-          </template>
-          {{ t(child.meta?.locale || '') }}
-        </a-menu-item>
-      </a-sub-menu>
+      <MenuItem :item="item" @menu-click="handleMenuClick" />
     </template>
   </a-menu>
 </template>
 
-<script lang="ts" setup>
-import { useAppStore } from '@/store'
-import { openWindow, regexUrl } from '@/utils'
-import { listenerRouteChange } from '@/utils/route-listener'
-import { compile, h, ref } from 'vue'
+<script lang="tsx">
+import { defineComponent, h, compile, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { RouteMeta } from 'vue-router'
 import { RouteRecordRaw, useRoute, useRouter } from 'vue-router'
+import { openWindow, regexUrl } from '@/utils'
+import { listenerRouteChange } from '@/utils/route-listener'
 import useMenuTree from '../menu/use-menu-tree'
 
-const { t } = useI18n()
-const appStore = useAppStore()
-const router = useRouter()
-const route = useRoute()
-const { menuTree } = useMenuTree()
+// 递归渲染菜单项组件
+const MenuItem = defineComponent({
+  name: 'MenuItem',
+  props: {
+    item: {
+      type: Object as () => RouteRecordRaw,
+      required: true,
+    },
+  },
+  emits: ['menu-click'],
+  setup(props, { emit }) {
+    const { t } = useI18n()
 
-const selectedKey = ref<string[]>([])
-
-const getIcon = (item: RouteRecordRaw) => {
-  if (item?.meta?.icon) {
-    return () => h(compile(`<${item.meta.icon}/>`))
-  }
-  return null
-}
-
-const goto = (item: RouteRecordRaw) => {
-  if (regexUrl.test(item.path)) {
-    openWindow(item.path)
-    selectedKey.value = [item.name as string]
-    return
-  }
-  const { hideInMenu, activeMenu } = item.meta as RouteMeta
-  if (route.name === item.name && !hideInMenu && !activeMenu) {
-    selectedKey.value = [item.name as string]
-    return
-  }
-  router.push({
-    name: item.name,
-  })
-}
-
-const findItem = (items: RouteRecordRaw[], targetKey: string): RouteRecordRaw | null => {
-  let result: RouteRecordRaw | null = null
-  items.some((item) => {
-    if (item.name === targetKey) {
-      result = item
-      return true
-    }
-    if (item.children) {
-      const found = findItem(item.children, targetKey)
-      if (found) {
-        result = found
-        return true
+    const getIcon = (item: RouteRecordRaw) => {
+      if (item?.meta?.icon) {
+        return () => h(compile(`<${item.meta.icon}/>`))
       }
+      return null
     }
-    return false
-  })
-  return result
-}
 
-const handleMenuClick = (key: string) => {
-  const item = findItem(menuTree.value as RouteRecordRaw[], key)
-  if (item) {
-    goto(item)
-  }
-}
-
-const findMenuOpenKeys = (target: string) => {
-  const result: string[] = []
-  let isFind = false
-  const backtrack = (item: RouteRecordRaw, keys: string[]) => {
-    if (item.name === target) {
-      isFind = true
-      result.push(...keys)
-      return
+    const hasVisibleChildren = (item: RouteRecordRaw): boolean => {
+      if (!item.children || item.children.length === 0) return false
+      return item.children.some((child) => !child.meta?.hideInMenu)
     }
-    if (item.children?.length) {
-      item.children.forEach((el) => {
-        backtrack(el, [...keys, el.name as string])
+
+    const renderSubMenu = (item: RouteRecordRaw) => {
+      const icon = getIcon(item)
+      const title = () => h('span', {}, t(item.meta?.locale || ''))
+
+      return (
+        <a-sub-menu key={item.name} v-slots={{ icon, title }} trigger='hover'>
+          {item.children
+            ?.filter((child) => !child.meta?.hideInMenu)
+            .map((child) => (
+              <MenuItem item={child} onMenu-click={(key: string) => emit('menu-click', key)} />
+            ))}
+        </a-sub-menu>
+      )
+    }
+
+    const renderMenuItem = (item: RouteRecordRaw) => {
+      const icon = getIcon(item)
+      return (
+        <a-menu-item key={item.name} v-slots={{ icon }}>
+          {t(item.meta?.locale || '')}
+        </a-menu-item>
+      )
+    }
+
+    return () => {
+      const { item } = props
+      if (hasVisibleChildren(item)) {
+        return renderSubMenu(item)
+      }
+      return renderMenuItem(item)
+    }
+  },
+})
+
+export default defineComponent({
+  name: 'TopMenu',
+  components: { MenuItem },
+  setup() {
+    const { t } = useI18n()
+    const router = useRouter()
+    const route = useRoute()
+    const { menuTree } = useMenuTree()
+
+    const selectedKey = ref<string[]>([])
+
+    const goto = (item: RouteRecordRaw) => {
+      if (regexUrl.test(item.path)) {
+        openWindow(item.path)
+        selectedKey.value = [item.name as string]
+        return
+      }
+      const { hideInMenu, activeMenu } = item.meta as RouteMeta
+      if (route.name === item.name && !hideInMenu && !activeMenu) {
+        selectedKey.value = [item.name as string]
+        return
+      }
+      router.push({
+        name: item.name,
       })
     }
-  }
-  menuTree.value.forEach((el: RouteRecordRaw) => {
-    if (isFind) return
-    backtrack(el, [el.name as string])
-  })
-  return result
-}
 
-listenerRouteChange((newRoute) => {
-  const { requiresAuth, activeMenu, hideInMenu } = newRoute.meta
-  if (requiresAuth && (!hideInMenu || activeMenu)) {
-    const menuOpenKeys = findMenuOpenKeys((activeMenu || newRoute.name) as string)
-    selectedKey.value = [activeMenu || menuOpenKeys[menuOpenKeys.length - 1]]
-  }
-}, true)
+    const findItem = (items: RouteRecordRaw[], targetKey: string): RouteRecordRaw | null => {
+      let result: RouteRecordRaw | null = null
+      items.some((item) => {
+        if (item.name === targetKey) {
+          result = item
+          return true
+        }
+        if (item.children) {
+          const found = findItem(item.children, targetKey)
+          if (found) {
+            result = found
+            return true
+          }
+        }
+        return false
+      })
+      return result
+    }
+
+    const handleMenuClick = (key: string) => {
+      const item = findItem(menuTree.value as RouteRecordRaw[], key)
+      if (item) {
+        goto(item)
+      }
+    }
+
+    const findMenuOpenKeys = (target: string) => {
+      const result: string[] = []
+      let isFind = false
+      const backtrack = (item: RouteRecordRaw, keys: string[]) => {
+        if (item.name === target) {
+          isFind = true
+          result.push(...keys)
+          return
+        }
+        if (item.children?.length) {
+          item.children.forEach((el) => {
+            backtrack(el, [...keys, el.name as string])
+          })
+        }
+      }
+      menuTree.value.forEach((el: RouteRecordRaw) => {
+        if (isFind) return
+        backtrack(el, [el.name as string])
+      })
+      return result
+    }
+
+    listenerRouteChange((newRoute) => {
+      const { requiresAuth, activeMenu, hideInMenu } = newRoute.meta
+      if (requiresAuth && (!hideInMenu || activeMenu)) {
+        const menuOpenKeys = findMenuOpenKeys((activeMenu || newRoute.name) as string)
+        selectedKey.value = [activeMenu || menuOpenKeys[menuOpenKeys.length - 1]]
+      }
+    }, true)
+
+    return {
+      menuTree,
+      selectedKey,
+      handleMenuClick,
+      t,
+    }
+  },
+})
 </script>
 
 <style scoped lang="less">
