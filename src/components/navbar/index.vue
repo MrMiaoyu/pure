@@ -2,12 +2,16 @@
   <div class="navbar">
     <div class="left-side">
       <a-space>
-        <icon-menu-fold
-          v-if="!topMenu && appStore.device === 'mobile'"
-          style="font-size: 22px; cursor: pointer"
-          @click="toggleDrawerMenu"
+        <img
+          alt="logo"
+          class="logo-img"
+          src="//p3-armor.byteimg.com/tos-cn-i-49unhts6dw/dfdba5317c0c20ce20e64fac803d52bc.svg~tplv-49unhts6dw-image.image"
         />
+        <a-typography-title class="logo-title">Vue Admin Arco</a-typography-title>
       </a-space>
+      <div class="top-menu-wrapper">
+        <Menu />
+      </div>
     </div>
     <ul class="right-side">
       <li>
@@ -143,13 +147,14 @@
 </template>
 
 <script lang="ts" setup>
+import Menu from '@/components/menu/index.vue'
 import useLocale from '@/hooks/locale'
 import useUser from '@/hooks/user'
 import { LOCALE_OPTIONS } from '@/locale'
 import { useAppStore, useUserStore } from '@/store'
 import { Message } from '@arco-design/web-vue'
 import { useDark, useFullscreen, useToggle } from '@vueuse/core'
-import { computed, inject, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import MessageBox from '../message-box/index.vue'
 
@@ -211,7 +216,6 @@ const switchRoles = async () => {
   const res = await userStore.switchRoles()
   Message.success(res as string)
 }
-const toggleDrawerMenu = inject('toggleDrawerMenu') as () => void
 const switchGit = () => {
   window.open('https://github.com/zxwk1998/vue-admin-arco')
 }
@@ -224,8 +228,9 @@ const open = (val: string) => {
 .navbar {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   height: 100%;
-  background-color: var(--color-bg-2);
+  background-color: var(--color-menu-dark-bg);
   border-bottom: 1px solid var(--color-border);
   position: fixed;
   top: 0;
@@ -239,6 +244,47 @@ const open = (val: string) => {
   display: flex;
   align-items: center;
   padding-left: 20px;
+  flex: 1;
+
+  .logo-img {
+    width: 32px;
+    height: 32px;
+  }
+
+  .logo-title {
+    color: #fff;
+    font-size: 18px;
+    margin: 0;
+    margin-left: 8px;
+  }
+
+  .top-menu-wrapper {
+    margin-left: 24px;
+    flex: 1;
+
+    :deep(.arco-menu) {
+      background: transparent;
+    }
+
+    :deep(.arco-menu-horizontal) {
+      border-bottom: none;
+    }
+
+    :deep(.arco-menu-item),
+    :deep(.arco-menu-pop-header),
+    :deep(.arco-menu-inline-header) {
+      color: rgba(255, 255, 255, 0.75);
+
+      &:hover {
+        color: #fff;
+        background-color: rgba(255, 255, 255, 0.08);
+      }
+    }
+
+    :deep(.arco-menu-item.arco-menu-selected) {
+      color: #fff;
+    }
+  }
 }
 
 .right-side {
@@ -253,7 +299,7 @@ const open = (val: string) => {
   li {
     display: flex;
     align-items: center;
-    padding: 0 10px;
+    padding: 0 8px;
   }
 
   a {
@@ -262,9 +308,15 @@ const open = (val: string) => {
   }
 
   .nav-btn {
-    border-color: rgb(var(--gray-2));
-    color: rgb(var(--gray-8));
+    border-color: rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.8);
     font-size: 16px;
+    background: transparent;
+
+    &:hover {
+      border-color: rgba(255, 255, 255, 0.4);
+      color: #fff;
+    }
   }
 
   .trigger-btn,

@@ -10,24 +10,12 @@ import { RouteRecordRaw, useRoute, useRouter } from 'vue-router'
 import useMenuTree from './use-menu-tree'
 
 export default defineComponent({
-  emit: ['collapse'],
   setup() {
     const { t } = useI18n()
     const appStore = useAppStore()
     const router = useRouter()
     const route = useRoute()
     const { menuTree } = useMenuTree()
-    const collapsed = computed({
-      get() {
-        if (appStore.device === 'desktop') return appStore.menuCollapse
-        return false
-      },
-      set(value: boolean) {
-        appStore.updateSettings({ menuCollapse: value })
-      },
-    })
-
-    const topMenu = computed(() => appStore.topMenu)
     const openKeys = ref<string[]>([])
     const selectedKey = ref<string[]>([])
 
@@ -81,9 +69,6 @@ export default defineComponent({
         selectedKey.value = [activeMenu || menuOpenKeys[menuOpenKeys.length - 1]]
       }
     }, true)
-    const setCollapse = (val: boolean) => {
-      if (appStore.device === 'desktop') appStore.updateSettings({ menuCollapse: val })
-    }
 
     const renderSubMenu = () => {
       function travel(_route: RouteRecordRaw[], nodes = []) {
@@ -118,16 +103,12 @@ export default defineComponent({
     return () => (
       <a-menu
         theme='dark'
-        mode={topMenu.value ? 'horizontal' : 'vertical'}
-        v-model:collapsed={collapsed.value}
+        mode='horizontal'
         v-model:open-keys={openKeys.value}
-        show-collapse-button={appStore.device !== 'mobile'}
-        auto-open={false}
         selected-keys={selectedKey.value}
         auto-open-selected={true}
         level-indent={34}
-        style='height: 100%;width:100%;'
-        onCollapse={setCollapse}
+        style='height: 60px;line-height: 60px;'
       >
         {renderSubMenu()}
       </a-menu>
@@ -137,7 +118,20 @@ export default defineComponent({
 </script>
 
 <style lang="less" scoped>
+:deep(.arco-menu) {
+  overflow: hidden !important;
+}
+
 :deep(.arco-menu-inner) {
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
   .arco-menu-inline-header {
     display: flex;
     align-items: center;
