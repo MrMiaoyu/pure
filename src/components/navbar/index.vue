@@ -2,12 +2,16 @@
   <div class="navbar">
     <div class="left-side">
       <a-space>
-        <icon-menu-fold
-          v-if="!topMenu && appStore.device === 'mobile'"
-          style="font-size: 22px; cursor: pointer"
-          @click="toggleDrawerMenu"
+        <img
+          alt="logo"
+          class="logo"
+          src="//p3-armor.byteimg.com/tos-cn-i-49unhts6dw/dfdba5317c0c20ce20e64fac803d52bc.svg~tplv-49unhts6dw-image.image"
         />
+        <a-typography-title class="logo-title">Vue Admin Arco</a-typography-title>
       </a-space>
+    </div>
+    <div class="center-menu">
+      <TopMenu />
     </div>
     <ul class="right-side">
       <li>
@@ -149,9 +153,10 @@ import { LOCALE_OPTIONS } from '@/locale'
 import { useAppStore, useUserStore } from '@/store'
 import { Message } from '@arco-design/web-vue'
 import { useDark, useFullscreen, useToggle } from '@vueuse/core'
-import { computed, inject, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import MessageBox from '../message-box/index.vue'
+import TopMenu from '../top-menu/index.vue'
 
 const { t } = useI18n()
 
@@ -167,7 +172,6 @@ const avatar = computed(() => {
 const theme = computed(() => {
   return appStore.theme
 })
-const topMenu = computed(() => appStore.topMenu && appStore.menu)
 const isDark = useDark({
   selector: 'body',
   attribute: 'arco-theme',
@@ -175,7 +179,6 @@ const isDark = useDark({
   valueLight: 'light',
   storageKey: 'arco-theme',
   onChanged(dark: boolean) {
-    // overridden default behavior
     appStore.toggleTheme(dark)
   },
 })
@@ -211,7 +214,6 @@ const switchRoles = async () => {
   const res = await userStore.switchRoles()
   Message.success(res as string)
 }
-const toggleDrawerMenu = inject('toggleDrawerMenu') as () => void
 const switchGit = () => {
   window.open('https://github.com/zxwk1998/vue-admin-arco')
 }
@@ -224,6 +226,7 @@ const open = (val: string) => {
 .navbar {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   height: 100%;
   background-color: var(--color-bg-2);
   border-bottom: 1px solid var(--color-border);
@@ -239,12 +242,33 @@ const open = (val: string) => {
   display: flex;
   align-items: center;
   padding-left: 20px;
+  flex-shrink: 0;
+
+  .logo {
+    width: 28px;
+    height: 28px;
+  }
+
+  .logo-title {
+    color: var(--color-text-1);
+    font-size: 16px;
+    margin: 0 0 0 8px;
+  }
+}
+
+.center-menu {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  padding: 0 20px;
+  overflow: hidden;
 }
 
 .right-side {
   display: flex;
   padding-right: 20px;
   list-style: none;
+  flex-shrink: 0;
 
   :deep(.locale-select) {
     border-radius: 20px;
