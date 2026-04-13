@@ -318,9 +318,9 @@ const fetchData = async (params: PolicyParams = { current: 1, pageSize: 20 }) =>
   setLoading(true)
   try {
     const { data } = await queryPolicyList(params)
-    renderData.value = data.list
+    renderData.value = data.data.list
     pagination.current = params.current
-    pagination.total = data.total
+    pagination.total = data.data.total
   } catch (err) {
     // you can report use errorHandler or other
   } finally {
@@ -343,7 +343,7 @@ const reset = () => {
   formModel.value = generateFormModel()
 }
 
-const handleSelectDensity = (val: string | number | Record<string, any> | undefined, e: Event) => {
+const handleSelectDensity = (val: string | number | Record<string, unknown> | undefined, e: Event) => {
   size.value = val as SizeProps
 }
 
@@ -355,11 +355,11 @@ const handleChange = (checked: boolean | (string | boolean | number)[], column: 
   }
 }
 
-const exchangeArray = <T extends Array<any>>(array: T, beforeIdx: number, newIdx: number, isDeep = false): T => {
+const exchangeArray = <T extends unknown[]>(array: T, beforeIdx: number, newIdx: number, isDeep = false): T => {
   const newArray = isDeep ? cloneDeep(array) : array
   if (beforeIdx > -1 && newIdx > -1) {
     // 先替换后面的，然后拿到替换的结果替换前面的
-    newArray.splice(beforeIdx, 1, newArray.splice(newIdx, 1, newArray[beforeIdx]).pop())
+    newArray.splice(beforeIdx, 1, newArray.splice(newIdx, 1, newArray[beforeIdx]).pop() as T[number])
   }
   return newArray
 }
@@ -371,8 +371,10 @@ const popupVisibleChange = (val: boolean) => {
       const sortable = new Sortable(el, {
         onEnd(e: SortableEvent) {
           const { oldIndex, newIndex } = e
-          exchangeArray(cloneColumns.value, oldIndex, newIndex)
-          exchangeArray(showColumns.value, oldIndex, newIndex)
+          if (oldIndex !== undefined && newIndex !== undefined) {
+            exchangeArray(cloneColumns.value, oldIndex, newIndex)
+            exchangeArray(showColumns.value, oldIndex, newIndex)
+          }
         },
       })
     })

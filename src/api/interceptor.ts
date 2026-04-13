@@ -1,7 +1,7 @@
 import { useUserStore } from '@/store'
 import { getToken } from '@/utils/auth'
 import { Message, Modal } from '@arco-design/web-vue'
-import axios, { AxiosRequestConfig, AxiosResponse } from 'axios'
+import axios, { AxiosError, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from 'axios'
 
 export interface HttpResponse<T = unknown> {
   status: number
@@ -10,41 +10,43 @@ export interface HttpResponse<T = unknown> {
   data: T
 }
 
+export interface HttpResponseWithoutData {
+  status: number
+  msg: string
+  code: number
+}
+
+export type HttpSuccessResponse<T> = HttpResponse<T> & { code: 20000 }
+
+export type ApiService<TData, TResponse = unknown> = (
+  data?: TData,
+  config?: AxiosRequestConfig
+) => Promise<AxiosResponse<HttpResponse<TResponse>>>
+
 if (import.meta.env.VITE_API_BASE_URL) {
   axios.defaults.baseURL = import.meta.env.VITE_API_BASE_URL
 }
 
 axios.interceptors.request.use(
-  (config: AxiosRequestConfig) => {
-    // let each request carry token
-    // this example using the JWT token
-    // Authorization is a custom headers key
-    // please modify it according to the actual situation
+  (config: InternalAxiosRequestConfig) => {
     const token = getToken()
     if (token) {
-      if (!config.headers) {
-        config.headers = {}
-      }
       config.headers.Authorization = `Bearer ${token}`
     }
     return config
   },
   (error) => {
-    // do something
     return Promise.reject(error)
   }
 )
-// add response interceptors
 axios.interceptors.response.use(
   (response: AxiosResponse<HttpResponse>) => {
     const res = response.data
-    // if the custom code is not 20000, it is judged as an error.
     if (res.code !== 20000) {
       Message.error({
         content: res.msg || 'Error',
         duration: 5 * 1000,
       })
-      // 50008: Illegal token; 50012: Other clients logged in; 50014: Token expired;
       if ([50008, 50012, 50014].includes(res.code) && response.config.url !== '/api/user/info') {
         Modal.error({
           title: 'Confirm logout',
@@ -60,7 +62,7 @@ axios.interceptors.response.use(
       }
       return Promise.reject(new Error(res.msg || 'Error'))
     }
-    return res
+    return response
   },
   (error: AxiosError<{ msg?: string }>) => {
     Message.error({

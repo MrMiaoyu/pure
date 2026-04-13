@@ -57,7 +57,7 @@ const { chartOption } = useChartOption(() => {
       boundaryGap: false,
       axisLabel: {
         color: '#4E5969',
-        formatter(value: number, idx: number) {
+        formatter(value: string, idx: number) {
           if (idx === 0) return ''
           if (idx === xAxis.value.length - 1) return ''
           return `${value}`
@@ -95,7 +95,7 @@ const { chartOption } = useChartOption(() => {
       },
       axisLabel: {
         formatter(value: string | number, idx: number) {
-          if (idx === 0) return value
+          if (idx === 0) return String(value)
           return `${value}k`
         },
       },

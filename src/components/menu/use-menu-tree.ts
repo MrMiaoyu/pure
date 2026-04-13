@@ -40,13 +40,13 @@ export default function useMenuTree() {
         // Associated child node
         const subItem = travel(element.children, layer + 1)
 
-        if (subItem.length) {
-          element.children = subItem
+        if (subItem && subItem.length) {
+          element.children = subItem as RouteRecordRaw[]
           return element
         }
         // the else logic
         if (layer > 1) {
-          element.children = subItem
+          element.children = subItem as RouteRecordRaw[]
           return element
         }
 

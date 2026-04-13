@@ -1,5 +1,5 @@
-import { RouteLocationNormalized, RouteRecordRaw } from 'vue-router'
 import { useUserStore } from '@/store'
+import { RouteLocationNormalized, RouteRecordRaw } from 'vue-router'
 
 export default function usePermission() {
   const userStore = useUserStore()
@@ -14,7 +14,7 @@ export default function usePermission() {
       while (cloneRouters.length) {
         const firstElement = cloneRouters.shift()
         if (
-          firstElement?.meta?.roles?.find((el: string[]) => {
+          firstElement?.meta?.roles?.find((el: string) => {
             return el.includes('*') || el.includes(role)
           })
         )
