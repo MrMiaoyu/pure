@@ -1,17 +1,21 @@
-import { defineComponent } from 'vue'
-import type { NavigationGuard, RouteMeta } from 'vue-router'
+import { ComponentOptions, defineComponent } from 'vue'
+import type { NavigationGuard, RouteMeta, RouteRecordName } from 'vue-router'
 
-export type Component<T = any> = ReturnType<typeof defineComponent> | (() => Promise<typeof import('*.vue')>) | (() => Promise<T>)
+export type ComponentType<T = unknown> = 
+  | ReturnType<typeof defineComponent> 
+  | ComponentOptions 
+  | (() => Promise<typeof import('*.vue')>) 
+  | (() => Promise<T>)
 
 export interface AppRouteRecordRaw {
   path: string
-  name?: string | symbol
+  name?: RouteRecordName
   meta?: RouteMeta
   redirect?: string
-  component: Component | string
+  component: ComponentType | string
   children?: AppRouteRecordRaw[]
   alias?: string | string[]
-  props?: Record<string, any>
+  props?: Record<string, string | number | boolean>
   beforeEnter?: NavigationGuard | NavigationGuard[]
   fullPath?: string
 }

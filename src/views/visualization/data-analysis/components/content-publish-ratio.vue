@@ -82,7 +82,7 @@ const { chartOption } = useChartOption((isDark) => {
         color: '#86909C',
         formatter(value: number, idx: number) {
           if (idx === 0) return `${value}`
-          return `${value / 1000}k`
+          return `${Number(value) / 1000}k`
         },
       },
       splitLine: {

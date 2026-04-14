@@ -1,12 +1,17 @@
 type TargetContext = '_self' | '_parent' | '_blank' | '_top'
 
-export const openWindow = (url: string, opts?: { target?: TargetContext; [key: string]: any }) => {
+export interface OpenWindowOptions {
+  target?: TargetContext
+  [key: string]: string | number | boolean | undefined
+}
+
+export const openWindow = (url: string, opts?: OpenWindowOptions) => {
   const { target = '_blank', ...others } = opts || {}
   window.open(
     url,
     target,
     Object.entries(others)
-      .reduce((preValue: string[], curValue) => {
+      .reduce<string[]>((preValue, curValue) => {
         const [key, value] = curValue
         return [...preValue, `${key}=${value}`]
       }, [])

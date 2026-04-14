@@ -4,41 +4,41 @@ import type { NotificationReturn } from '@arco-design/web-vue/es/notification/in
 import type { RouteRecordNormalized } from 'vue-router'
 import defaultSettings from '@/config/settings.json'
 import { getMenuList } from '@/api/user'
-import { AppState } from './types'
+import { AppState, DeviceType, ThemeType } from './types'
 
 const useAppStore = defineStore('app', {
-  state: (): AppState => ({ ...defaultSettings }),
+  state: (): AppState => ({ ...defaultSettings } as AppState),
 
   getters: {
     appCurrentSetting(state: AppState): AppState {
       return { ...state }
     },
-    appDevice(state: AppState) {
+    appDevice(state: AppState): DeviceType {
       return state.device
     },
     appAsyncMenus(state: AppState): RouteRecordNormalized[] {
-      return state.serverMenu as unknown as RouteRecordNormalized[]
+      return state.serverMenu
     },
   },
 
   actions: {
     // Update app settings
     updateSettings(partial: Partial<AppState>) {
-      // @ts-ignore-next-line
+      // @ts-expect-error - Pinia's $patch type issue with complex nested types
       this.$patch(partial)
     },
 
     // Change theme color
     toggleTheme(dark: boolean) {
       if (dark) {
-        this.theme = 'dark'
+        this.theme = 'dark' as ThemeType
         document.body.setAttribute('arco-theme', 'dark')
       } else {
-        this.theme = 'light'
+        this.theme = 'light' as ThemeType
         document.body.removeAttribute('arco-theme')
       }
     },
-    toggleDevice(device: string) {
+    toggleDevice(device: DeviceType) {
       this.device = device
     },
     toggleMenu(value: boolean) {

@@ -3,10 +3,14 @@ import { Message } from '@arco-design/web-vue'
 
 import { useUserStore } from '@/store'
 
-export default function useUser() {
+export interface UseUserReturn {
+  logout: (logoutTo?: string) => Promise<void>
+}
+
+export default function useUser(): UseUserReturn {
   const router = useRouter()
   const userStore = useUserStore()
-  const logout = async (logoutTo?: string) => {
+  const logout = async (logoutTo?: string): Promise<void> => {
     await userStore.logout()
     const currentRoute = router.currentRoute.value
     Message.success('登出成功')

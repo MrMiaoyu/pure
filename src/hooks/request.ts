@@ -1,23 +1,23 @@
-import { ref, UnwrapRef } from 'vue'
+import { ApiResponse, HttpResponse } from '@/api/interceptor'
 import { AxiosResponse } from 'axios'
-import { HttpResponse } from '@/api/interceptor'
+import { Ref, ref, UnwrapRef } from 'vue'
 import useLoading from './loading'
 
-// use to fetch list
-// Don't use async function. It doesn't work in async function.
-// Use the bind function to add parameters
-// example: useRequest(api.bind(null, {}))
+export interface UseRequestReturn<T> {
+  loading: Ref<boolean>
+  response: Ref<UnwrapRef<T>>
+}
 
 export default function useRequest<T>(
-  api: () => Promise<AxiosResponse<HttpResponse>>,
-  defaultValue = [] as unknown as T,
+  api: () => Promise<AxiosResponse<HttpResponse<T>>>,
+  defaultValue: T,
   isLoading = true
-) {
+): UseRequestReturn<T> {
   const { loading, setLoading } = useLoading(isLoading)
-  const response = ref<T>(defaultValue)
+  const response = ref<T>(defaultValue) as Ref<UnwrapRef<T>>
   api()
-    .then((res) => {
-      response.value = res.data as unknown as UnwrapRef<T>
+    .then((res: ApiResponse<T>) => {
+      response.value = res.data.data as UnwrapRef<T>
     })
     .finally(() => {
       setLoading(false)

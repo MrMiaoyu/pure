@@ -8,7 +8,7 @@
         <a-link>{{ $t('workplace.viewMore') }}</a-link>
       </template>
       <a-space direction="vertical" :size="10" fill>
-        <a-radio-group v-model:model-value="type" type="button" @change="typeChange as any">
+        <a-radio-group v-model:model-value="type" type="button" @change="(value: string | number | boolean | Record<string, unknown> | undefined) => typeChange(value as string)">
           <a-radio value="text">
             {{ $t('workplace.popularContent.text') }}
           </a-radio>
