@@ -112,7 +112,7 @@ const tagClose = (tag: TagProps, idx: number) => {
 const findCurrentRouteIndex = () => {
   return tagList.value.findIndex((el) => el.fullPath === route.fullPath)
 }
-const actionSelect = async (value: any) => {
+const actionSelect = async (value: Eaction) => {
   const { itemData, index } = props
   const copyTagList = [...tagList.value]
   if (value === Eaction.current) {
