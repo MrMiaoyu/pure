@@ -1,4 +1,5 @@
-import axios from 'axios'
+import axios, { AxiosResponse } from 'axios'
+import { HttpResponse } from './interceptor'
 
 export interface MyProjectRecord {
   id: number
@@ -11,8 +12,11 @@ export interface MyProjectRecord {
     avatar: string
   }[]
 }
-export function queryMyProjectList() {
-  return axios.post('/api/user/my-project/list')
+
+export type MyProjectListRes = MyProjectRecord[]
+
+export function queryMyProjectList(): Promise<AxiosResponse<HttpResponse<MyProjectListRes>>> {
+  return axios.post<HttpResponse<MyProjectListRes>>('/api/user/my-project/list')
 }
 
 export interface MyTeamRecord {
@@ -21,8 +25,11 @@ export interface MyTeamRecord {
   name: string
   peopleNumber: number
 }
-export function queryMyTeamList() {
-  return axios.post('/api/user/my-team/list')
+
+export type MyTeamListRes = MyTeamRecord[]
+
+export function queryMyTeamList(): Promise<AxiosResponse<HttpResponse<MyTeamListRes>>> {
+  return axios.post<HttpResponse<MyTeamListRes>>('/api/user/my-team/list')
 }
 
 export interface LatestActivity {
@@ -31,12 +38,17 @@ export interface LatestActivity {
   description: string
   avatar: string
 }
-export function queryLatestActivity() {
-  return axios.post<LatestActivity[]>('/api/user/latest-activity')
+export function queryLatestActivity(): Promise<AxiosResponse<HttpResponse<LatestActivity[]>>> {
+  return axios.post<HttpResponse<LatestActivity[]>>('/api/user/latest-activity')
 }
 
-export function saveUserInfo() {
-  return axios.post('/api/user/save-info')
+export interface SaveUserInfoRes {
+  success: boolean
+  message?: string
+}
+
+export function saveUserInfo(): Promise<AxiosResponse<HttpResponse<SaveUserInfoRes>>> {
+  return axios.post<HttpResponse<SaveUserInfoRes>>('/api/user/save-info')
 }
 
 export interface BasicInfoModel {
@@ -72,17 +84,24 @@ export interface UnitCertification {
   record: CertificationRecord
 }
 
-export function queryCertification() {
-  return axios.post<UnitCertification>('/api/user/certification')
+export function queryCertification(): Promise<AxiosResponse<HttpResponse<UnitCertification>>> {
+  return axios.post<HttpResponse<UnitCertification>>('/api/user/certification')
+}
+
+import { AxiosProgressEvent } from 'axios'
+
+export interface UserUploadRes {
+  url: string
+  name?: string
+  size?: number
 }
 
 export function userUploadApi(
   data: FormData,
   config: {
     controller: AbortController
-    onUploadProgress?: (progressEvent: any) => void
+    onUploadProgress?: (progressEvent: AxiosProgressEvent) => void
   }
-) {
-  // const controller = new AbortController();
-  return axios.post('/api/user/upload', data, config)
+): Promise<AxiosResponse<HttpResponse<UserUploadRes>>> {
+  return axios.post<HttpResponse<UserUploadRes>>('/api/user/upload', data, config)
 }

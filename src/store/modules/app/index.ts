@@ -17,7 +17,7 @@ const useAppStore = defineStore('app', {
       return state.device
     },
     appAsyncMenus(state: AppState): RouteRecordNormalized[] {
-      return state.serverMenu as unknown as RouteRecordNormalized[]
+      return state.serverMenu
     },
   },
 
@@ -53,7 +53,7 @@ const useAppStore = defineStore('app', {
           closable: true,
         })
         const { data } = await getMenuList()
-        this.serverMenu = data
+        this.serverMenu = data.data
         notifyInstance = Notification.success({
           id: 'menuNotice',
           content: 'success',

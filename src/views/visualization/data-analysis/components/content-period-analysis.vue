@@ -75,7 +75,7 @@ const { chartOption } = useChartOption((isDark) => {
       },
       axisLabel: {
         color: '#86909C',
-        formatter(value: number, idx: number) {
+        formatter(value: string, idx: number) {
           if (idx === 0) return ''
           if (idx === xAxis.value.length - 1) return ''
           return `${value}`
@@ -190,8 +190,8 @@ const fetchData = async () => {
   setLoading(true)
   try {
     const { data: chartData } = await queryContentPeriodAnalysis()
-    xAxis.value = chartData.xAxis
-    chartData.data.forEach((el) => {
+    xAxis.value = chartData.data.xAxis
+    chartData.data.data.forEach((el: { name: string; value: number[] }) => {
       if (el.name === '纯文本') {
         textChartsData.value = el.value
       } else if (el.name === '图文类') {

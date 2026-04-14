@@ -37,7 +37,7 @@ const activityList = ref<LatestActivity[]>(new Array(7).fill({}))
 const fetchData = async () => {
   try {
     const { data } = await queryLatestActivity()
-    activityList.value = data
+    activityList.value = data.data
   } catch (err) {
     // you can report use errorHandler or other
   } finally {

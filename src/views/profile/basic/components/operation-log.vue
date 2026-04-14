@@ -42,7 +42,7 @@ const renderData = ref<operationLogRes>([])
 const fetchData = async () => {
   try {
     const { data } = await queryOperationLog()
-    renderData.value = data
+    renderData.value = data.data
   } catch (err) {
     // you can report use errorHandler or other
   } finally {

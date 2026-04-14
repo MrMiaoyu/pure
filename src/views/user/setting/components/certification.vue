@@ -20,7 +20,7 @@ const data = ref<UnitCertification>({
 const fetchData = async () => {
   try {
     const { data: resData } = await queryCertification()
-    data.value = resData
+    data.value = resData.data
   } catch (err) {
     // you can report use errorHandler or other
   } finally {

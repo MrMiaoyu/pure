@@ -20,7 +20,14 @@
 import { computed, ref } from 'vue'
 import useLoading from '@/hooks/loading'
 import { queryDataChainGrowth, DataChainGrowth } from '@/api/visualization'
-import useChartOption from '@/hooks/chart-option'
+import type { EChartsOption } from 'echarts'
+
+interface ChartDataItem {
+  value: number
+  itemStyle?: {
+    color: string
+  }
+}
 
 const props = defineProps({
   title: {
@@ -40,8 +47,9 @@ const { loading, setLoading } = useLoading(true)
 const count = ref(0)
 const growth = ref(100)
 const isUp = computed(() => growth.value > 50)
-const chartData = ref<any>([])
-const { chartOption } = useChartOption(() => {
+const chartData = ref<ChartDataItem[]>([])
+
+const chartOption = computed<EChartsOption>(() => {
   return {
     grid: {
       left: 0,
@@ -85,10 +93,10 @@ const { chartOption } = useChartOption(() => {
 const fetchData = async (params: DataChainGrowth) => {
   try {
     const { data } = await queryDataChainGrowth(params)
-    const { chartData: resChartData } = data
-    count.value = data.count
-    growth.value = data.growth
-    resChartData.data.value.forEach((el, idx) => {
+    const { chartData: resChartData } = data.data
+    count.value = data.data.count
+    growth.value = data.data.growth
+    resChartData.data.value.forEach((el: number, idx: number) => {
       if (props.chartType === 'bar') {
         chartData.value.push({
           value: el,
@@ -97,7 +105,7 @@ const fetchData = async (params: DataChainGrowth) => {
           },
         })
       } else {
-        chartData.value.push(el)
+        chartData.value.push({ value: el })
       }
     })
   } catch (err) {

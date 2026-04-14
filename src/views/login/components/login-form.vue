@@ -30,7 +30,7 @@
       </a-form-item>
       <a-space :size="16" direction="vertical">
         <div class="login-form-password-actions">
-          <a-checkbox checked="rememberPassword" :model-value="loginConfig.rememberPassword" @change="setRememberPassword as any">
+          <a-checkbox checked="rememberPassword" :model-value="loginConfig.rememberPassword" @change="(checked: boolean | (string | boolean | number)[]) => setRememberPassword(checked as boolean)">
             {{ $t('login.form.rememberPassword') }}
           </a-checkbox>
           <a-link>{{ $t('login.form.forgetPassword') }}</a-link>

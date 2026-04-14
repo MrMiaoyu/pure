@@ -1,6 +1,7 @@
 import type { DescData } from '@arco-design/web-vue/es/descriptions/interface'
-import axios from 'axios'
+import axios, { AxiosResponse } from 'axios'
 import qs from 'query-string'
+import { HttpResponse } from './interceptor'
 
 export interface PolicyRecord {
   id: string
@@ -23,8 +24,8 @@ export interface PolicyListRes {
   total: number
 }
 
-export function queryPolicyList(params: PolicyParams) {
-  return axios.get<PolicyListRes>('/api/list/policy', {
+export function queryPolicyList(params: PolicyParams): Promise<AxiosResponse<HttpResponse<PolicyListRes>>> {
+  return axios.get<HttpResponse<PolicyListRes>>('/api/list/policy', {
     params,
     paramsSerializer: (obj) => {
       return qs.stringify(obj)
@@ -43,14 +44,19 @@ export interface ServiceRecord {
   enable?: boolean
   expires?: boolean
 }
-export function queryInspectionList() {
-  return axios.get('/api/list/quality-inspection')
+
+export type InspectionListRes = ServiceRecord[]
+export type TheServiceListRes = ServiceRecord[]
+export type RulesPresetListRes = ServiceRecord[]
+
+export function queryInspectionList(): Promise<AxiosResponse<HttpResponse<InspectionListRes>>> {
+  return axios.get<HttpResponse<InspectionListRes>>('/api/list/quality-inspection')
 }
 
-export function queryTheServiceList() {
-  return axios.get('/api/list/the-service')
+export function queryTheServiceList(): Promise<AxiosResponse<HttpResponse<TheServiceListRes>>> {
+  return axios.get<HttpResponse<TheServiceListRes>>('/api/list/the-service')
 }
 
-export function queryRulesPresetList() {
-  return axios.get('/api/list/rules-preset')
+export function queryRulesPresetList(): Promise<AxiosResponse<HttpResponse<RulesPresetListRes>>> {
+  return axios.get<HttpResponse<RulesPresetListRes>>('/api/list/rules-preset')
 }

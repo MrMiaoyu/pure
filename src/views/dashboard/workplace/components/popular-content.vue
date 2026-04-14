@@ -8,7 +8,7 @@
         <a-link>{{ $t('workplace.viewMore') }}</a-link>
       </template>
       <a-space direction="vertical" :size="10" fill>
-        <a-radio-group v-model:model-value="type" type="button" @change="typeChange as any">
+        <a-radio-group v-model:model-value="type" type="button" @change="typeChange as (value: string | number | boolean | Record<string, any> | undefined) => void">
           <a-radio value="text">
             {{ $t('workplace.popularContent.text') }}
           </a-radio>
@@ -63,7 +63,7 @@ import type { TableData } from '@arco-design/web-vue/es/table/interface'
 
 const type = ref('text')
 const { loading, setLoading } = useLoading()
-const renderList = ref<TableData[]>()
+const renderList = ref<TableData[]>([])
 const fetchData = async (contentType: string) => {
   try {
     setLoading(true)

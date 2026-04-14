@@ -1,4 +1,5 @@
-import axios from 'axios'
+import axios, { AxiosResponse } from 'axios'
+import { HttpResponse } from './interceptor'
 
 export interface BaseInfoModel {
   activityName: string
@@ -16,6 +17,15 @@ export interface ChannelInfoModel {
 
 export type UnitChannelModel = BaseInfoModel & ChannelInfoModel
 
-export function submitChannelForm(data: UnitChannelModel) {
-  return axios.post('/api/channel-form/submit', { data })
+export interface SubmitChannelFormRes {
+  success: boolean
+  message?: string
+  data?: {
+    id: string
+    status: string
+  }
+}
+
+export function submitChannelForm(data: UnitChannelModel): Promise<AxiosResponse<HttpResponse<SubmitChannelFormRes>>> {
+  return axios.post<HttpResponse<SubmitChannelFormRes>>('/api/channel-form/submit', { data })
 }
