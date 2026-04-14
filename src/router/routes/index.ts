@@ -5,7 +5,7 @@ const externalModules = import.meta.glob('./externalModules/*.ts', {
   eager: true,
 })
 
-function formatModules(_modules: any, result: RouteRecordNormalized[]) {
+function formatModules(_modules: Record<string, { default?: RouteRecordNormalized | RouteRecordNormalized[] }>, result: RouteRecordNormalized[]) {
   Object.keys(_modules).forEach((key) => {
     const defaultModule = _modules[key].default
     if (!defaultModule) return

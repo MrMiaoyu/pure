@@ -2,7 +2,7 @@ export interface TagProps {
   title: string
   name: string
   fullPath: string
-  query?: any
+  query?: Record<string, string | (string | null)[] | null | undefined>
   ignoreCache?: boolean
 }
 

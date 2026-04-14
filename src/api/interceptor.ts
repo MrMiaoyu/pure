@@ -1,7 +1,7 @@
 import { useUserStore } from '@/store'
 import { getToken } from '@/utils/auth'
 import { Message, Modal } from '@arco-design/web-vue'
-import axios from 'axios'
+import axios, { AxiosRequestConfig, AxiosResponse } from 'axios'
 
 export interface HttpResponse<T = unknown> {
   status: number
@@ -15,7 +15,7 @@ if (import.meta.env.VITE_API_BASE_URL) {
 }
 
 axios.interceptors.request.use(
-  (config: any) => {
+  (config: AxiosRequestConfig) => {
     // let each request carry token
     // this example using the JWT token
     // Authorization is a custom headers key
@@ -36,7 +36,7 @@ axios.interceptors.request.use(
 )
 // add response interceptors
 axios.interceptors.response.use(
-  (response: any) => {
+  (response: AxiosResponse<HttpResponse>) => {
     const res = response.data
     // if the custom code is not 20000, it is judged as an error.
     if (res.code !== 20000) {
@@ -62,9 +62,9 @@ axios.interceptors.response.use(
     }
     return res
   },
-  (error) => {
+  (error: AxiosError<{ msg?: string }>) => {
     Message.error({
-      content: error.msg || 'Request Error',
+      content: error.response?.data?.msg || 'Request Error',
       duration: 5 * 1000,
     })
     return Promise.reject(error)
