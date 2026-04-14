@@ -1,6 +1,9 @@
 type TargetContext = '_self' | '_parent' | '_blank' | '_top'
 
-export const openWindow = (url: string, opts?: { target?: TargetContext; [key: string]: any }) => {
+export const openWindow = <T extends Record<string, string | number | boolean>>(
+  url: string,
+  opts?: { target?: TargetContext } & T
+) => {
   const { target = '_blank', ...others } = opts || {}
   window.open(
     url,

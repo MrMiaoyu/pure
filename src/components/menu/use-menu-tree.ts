@@ -22,7 +22,7 @@ export default function useMenuTree() {
     function travel(_routes: RouteRecordRaw[], layer: number) {
       if (!_routes) return null
 
-      const collector: any = _routes.map((element) => {
+      const collector: (RouteRecordRaw | null)[] = _routes.map((element) => {
         // no access
         if (!permission.accessRouter(element)) {
           return null

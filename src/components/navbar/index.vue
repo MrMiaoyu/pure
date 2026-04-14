@@ -27,7 +27,7 @@
             </template>
           </a-button>
         </a-tooltip>
-        <a-dropdown trigger="click" @select="changeLocale as any">
+        <a-dropdown trigger="click" @select="changeLocale">
           <div ref="triggerBtn" class="trigger-btn"></div>
           <template #content>
             <a-doption v-for="item in locales" :key="item.value" :value="item.value">
@@ -158,7 +158,7 @@ const { t } = useI18n()
 const appStore = useAppStore()
 const userStore = useUserStore()
 const { logout } = useUser()
-const { changeLocale, currentLocale }: any = useLocale()
+const { changeLocale, currentLocale } = useLocale()
 const { isFullscreen, toggle: toggleFullScreen } = useFullscreen()
 const locales = [...LOCALE_OPTIONS]
 const avatar = computed(() => {
