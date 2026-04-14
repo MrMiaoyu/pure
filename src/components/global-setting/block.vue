@@ -10,6 +10,7 @@
 
 <script lang="ts" setup>
 import { useAppStore } from '@/store'
+import { useNotification } from '@/store/composables/useNotification'
 import { PropType } from 'vue'
 import FormWrapper from './form-wrapper.vue'
 
@@ -32,12 +33,20 @@ defineProps({
   },
 })
 const appStore = useAppStore()
+const { showLoading, showSuccess, showError } = useNotification()
 const handleChange = async ({ key, value }: { key: string; value: unknown }) => {
   if (key === 'colorWeak') {
     document.body.style.filter = value ? 'invert(80%)' : 'none'
   }
   if (key === 'menuFromServer' && value) {
-    await appStore.fetchServerMenuConfig()
+    const notificationId = 'menuNotice'
+    try {
+      showLoading('loading', notificationId)
+      await appStore.fetchServerMenuConfig()
+      showSuccess('success', notificationId)
+    } catch (error) {
+      showError('error', notificationId)
+    }
   }
   if (key === 'topMenu') {
     appStore.updateSettings({
