@@ -1,4 +1,5 @@
-import axios from 'axios'
+import axios, { AxiosResponse } from 'axios'
+import { HttpResponse } from './interceptor'
 
 export interface MessageRecord {
   id: number
@@ -13,16 +14,16 @@ export interface MessageRecord {
 }
 export type MessageListType = MessageRecord[]
 
-export function queryMessageList() {
-  return axios.post<MessageListType>('/api/message/list')
+export function queryMessageList(): Promise<AxiosResponse<HttpResponse<MessageListType>>> {
+  return axios.post<HttpResponse<MessageListType>>('/api/message/list')
 }
 
 interface MessageStatus {
   ids: number[]
 }
 
-export function setMessageStatus(data: MessageStatus) {
-  return axios.post<MessageListType>('/api/message/read', data)
+export function setMessageStatus(data: MessageStatus): Promise<AxiosResponse<HttpResponse<MessageListType>>> {
+  return axios.post<HttpResponse<MessageListType>>('/api/message/read', data)
 }
 
 export interface ChatRecord {
@@ -33,6 +34,6 @@ export interface ChatRecord {
   isCollect: boolean
 }
 
-export function queryChatList() {
-  return axios.post<ChatRecord[]>('/api/chat/list')
+export function queryChatList(): Promise<AxiosResponse<HttpResponse<ChatRecord[]>>> {
+  return axios.post<HttpResponse<ChatRecord[]>>('/api/chat/list')
 }

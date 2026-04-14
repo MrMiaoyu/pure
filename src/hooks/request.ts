@@ -1,6 +1,6 @@
-import { ref, UnwrapRef } from 'vue'
-import { AxiosResponse } from 'axios'
 import { HttpResponse } from '@/api/interceptor'
+import { AxiosResponse } from 'axios'
+import { ref, UnwrapRef } from 'vue'
 import useLoading from './loading'
 
 // use to fetch list
@@ -9,15 +9,15 @@ import useLoading from './loading'
 // example: useRequest(api.bind(null, {}))
 
 export default function useRequest<T>(
-  api: () => Promise<AxiosResponse<HttpResponse>>,
-  defaultValue = [] as unknown as T,
+  api: () => Promise<AxiosResponse<HttpResponse<T>>>,
+  defaultValue: T,
   isLoading = true
 ) {
   const { loading, setLoading } = useLoading(isLoading)
   const response = ref<T>(defaultValue)
   api()
     .then((res) => {
-      response.value = res.data as unknown as UnwrapRef<T>
+      response.value = res.data.data as UnwrapRef<T>
     })
     .finally(() => {
       setLoading(false)

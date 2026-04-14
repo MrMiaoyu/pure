@@ -1,4 +1,5 @@
-import axios from 'axios'
+import axios, { AxiosResponse } from 'axios'
+import { HttpResponse } from './interceptor'
 
 export interface ProfileBasicRes {
   status: number
@@ -32,8 +33,8 @@ export interface ProfileBasicRes {
   }
 }
 
-export function queryProfileBasic() {
-  return axios.get<ProfileBasicRes>('/api/profile/basic')
+export function queryProfileBasic(): Promise<AxiosResponse<HttpResponse<ProfileBasicRes>>> {
+  return axios.get<HttpResponse<ProfileBasicRes>>('/api/profile/basic')
 }
 
 export type operationLogRes = Array<{
@@ -44,6 +45,6 @@ export type operationLogRes = Array<{
   updateTime: string
 }>
 
-export function queryOperationLog() {
-  return axios.get<operationLogRes>('/api/operation/log')
+export function queryOperationLog(): Promise<AxiosResponse<HttpResponse<operationLogRes>>> {
+  return axios.get<HttpResponse<operationLogRes>>('/api/operation/log')
 }

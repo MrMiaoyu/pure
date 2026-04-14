@@ -1,13 +1,14 @@
 import type { TableData } from '@arco-design/web-vue/es/table/interface'
-import axios from 'axios'
+import axios, { AxiosResponse } from 'axios'
+import { HttpResponse } from './interceptor'
 
 export interface ContentDataRecord {
   x: string
   y: number
 }
 
-export function queryContentData() {
-  return axios.get<ContentDataRecord[]>('/api/content-data')
+export function queryContentData(): Promise<AxiosResponse<HttpResponse<ContentDataRecord[]>>> {
+  return axios.get<HttpResponse<ContentDataRecord[]>>('/api/content-data')
 }
 
 export interface PopularRecord {
@@ -17,6 +18,6 @@ export interface PopularRecord {
   increases: number
 }
 
-export function queryPopularList(params: { type: string }) {
-  return axios.get<TableData[]>('/api/popular/list', { params })
+export function queryPopularList(params: { type: string }): Promise<AxiosResponse<HttpResponse<TableData[]>>> {
+  return axios.get<HttpResponse<TableData[]>>('/api/popular/list', { params })
 }

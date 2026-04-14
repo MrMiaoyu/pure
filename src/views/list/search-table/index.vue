@@ -318,9 +318,9 @@ const fetchData = async (params: PolicyParams = { current: 1, pageSize: 20 }) =>
   setLoading(true)
   try {
     const { data } = await queryPolicyList(params)
-    renderData.value = data.list
+    renderData.value = data.data.list
     pagination.current = params.current
-    pagination.total = data.total
+    pagination.total = data.data.total
   } catch (err) {
     // you can report use errorHandler or other
   } finally {

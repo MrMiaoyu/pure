@@ -5,27 +5,21 @@
 <script lang="ts" setup>
 import { nextTick, ref } from 'vue'
 import VCharts from 'vue-echarts'
+import type { EChartsOption } from 'echarts'
 // import { useAppStore } from '@/store';
 
-defineProps({
-  options: {
-    type: Object,
-    default() {
-      return {}
-    },
-  },
-  autoResize: {
-    type: Boolean,
-    default: true,
-  },
-  width: {
-    type: String,
-    default: '100%',
-  },
-  height: {
-    type: String,
-    default: '100%',
-  },
+interface Props {
+  options?: EChartsOption
+  autoResize?: boolean
+  width?: string
+  height?: string
+}
+
+withDefaults(defineProps<Props>(), {
+  options: () => ({}),
+  autoResize: true,
+  width: '100%',
+  height: '100%',
 })
 // const appStore = useAppStore();
 // const theme = computed(() => {

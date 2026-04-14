@@ -222,8 +222,8 @@ const fetchData = async () => {
   setLoading(true)
   try {
     const { data } = await queryDataOverview()
-    xAxis.value = data.xAxis
-    data.data.forEach((el) => {
+    xAxis.value = data.data.xAxis
+    data.data.data.forEach((el: { name: string; value: number[]; count: number }) => {
       if (el.name === '内容生产量') {
         contentProductionData.value = el.value
       } else if (el.name === '内容点击量') {

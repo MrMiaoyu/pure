@@ -43,7 +43,7 @@ const step = ref(1)
 const fetchCurrentData = async () => {
   try {
     const { data } = await queryProfileBasic()
-    currentData.value = data
+    currentData.value = data.data
     step.value = 2
   } catch (err) {
     // you can report use errorHandler or other
@@ -54,7 +54,7 @@ const fetchCurrentData = async () => {
 const fetchPreData = async () => {
   try {
     const { data } = await queryProfileBasic()
-    preData.value = data
+    preData.value = data.data
   } catch (err) {
     // you can report use errorHandler or other
   } finally {

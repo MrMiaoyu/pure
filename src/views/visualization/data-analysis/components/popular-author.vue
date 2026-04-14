@@ -42,7 +42,7 @@ const fetchData = async () => {
   try {
     setLoading(true)
     const { data } = await queryPopularAuthor()
-    tableData.value = data
+    tableData.value = data.data
   } catch (err) {
     // you can report use errorHandler or other
   } finally {
