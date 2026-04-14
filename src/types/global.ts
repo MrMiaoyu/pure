@@ -1,6 +1,4 @@
-export interface AnyObject<T = unknown> {
-  [key: string]: T
-}
+export type AnyObject<T = unknown> = Record<string, T>
 
 export interface Options<T = unknown> {
   value: T
@@ -31,9 +29,14 @@ export interface Pagination {
 
 export type TimeRanger = [string, string]
 
+export interface ChartDataItem {
+  name: string
+  value: number[]
+}
+
 export interface GeneralChart {
   xAxis: string[]
-  data: Array<{ name: string; value: number[] }>
+  data: ChartDataItem[]
 }
 
 export type Nullable<T> = T | null
@@ -47,3 +50,7 @@ export type DeepPartial<T> = {
 export type Prettify<T> = {
   [K in keyof T]: T[K]
 } & {}
+
+export type ValueOf<T> = T[keyof T]
+
+export type ArrayElement<T extends readonly unknown[]> = T extends readonly (infer Element)[] ? Element : never

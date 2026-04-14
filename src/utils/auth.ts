@@ -1,18 +1,18 @@
 const TOKEN_KEY = 'token'
 
-const isLogin = () => {
+const isLogin = (): boolean => {
   return !!localStorage.getItem(TOKEN_KEY)
 }
 
-const getToken = () => {
+const getToken = (): string | null => {
   return localStorage.getItem(TOKEN_KEY)
 }
 
-const setToken = (token: string) => {
+const setToken = (token: string): void => {
   localStorage.setItem(TOKEN_KEY, token)
 }
 
-const clearToken = () => {
+const clearToken = (): void => {
   localStorage.removeItem(TOKEN_KEY)
 }
 

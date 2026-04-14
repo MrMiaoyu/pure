@@ -1,10 +1,22 @@
 import debug from './env'
 
-export default ({ mock, setup }: { mock?: boolean; setup: () => void }) => {
+export interface MockResponse<T = unknown> {
+  data: T
+  status: 'ok' | 'fail'
+  msg: string
+  code: number
+}
+
+export interface MockSetupOptions {
+  mock?: boolean
+  setup: () => void
+}
+
+export default ({ mock, setup }: MockSetupOptions) => {
   if (mock !== false && debug) setup()
 }
 
-export const successResponseWrap = (data: unknown) => {
+export const successResponseWrap = <T = unknown>(data: T): MockResponse<T> => {
   return {
     data,
     status: 'ok',
@@ -13,7 +25,7 @@ export const successResponseWrap = (data: unknown) => {
   }
 }
 
-export const failResponseWrap = (data: unknown, msg: string, code = 50000) => {
+export const failResponseWrap = <T = unknown>(data: T, msg: string, code = 50000): MockResponse<T> => {
   return {
     data,
     status: 'fail',

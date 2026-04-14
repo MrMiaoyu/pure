@@ -2,27 +2,30 @@
  * Listening to routes alone would waste rendering performance. Use the publish-subscribe model for distribution management
  * 单独监听路由会浪费渲染性能。使用发布订阅模式去进行分发管理。
  */
-import mitt, { Handler } from 'mitt'
+import mitt from 'mitt'
 import type { RouteLocationNormalized } from 'vue-router'
 
-const emitter = mitt()
+export type RouteChangeHandler = (route: RouteLocationNormalized) => void
 
 const key = Symbol('ROUTE_CHANGE')
 
-let latestRoute: RouteLocationNormalized
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const emitter = mitt<Record<symbol, RouteLocationNormalized>>()
 
-export function setRouteEmitter(to: RouteLocationNormalized) {
+let latestRoute: RouteLocationNormalized | undefined
+
+export function setRouteEmitter(to: RouteLocationNormalized): void {
   emitter.emit(key, to)
   latestRoute = to
 }
 
-export function listenerRouteChange(handler: (route: RouteLocationNormalized) => void, immediate = true) {
-  emitter.on(key, handler as Handler)
+export function listenerRouteChange(handler: RouteChangeHandler, immediate = true): void {
+  emitter.on(key, handler)
   if (immediate && latestRoute) {
     handler(latestRoute)
   }
 }
 
-export function removeRouteListener() {
+export function removeRouteListener(): void {
   emitter.off(key)
 }

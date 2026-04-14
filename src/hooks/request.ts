@@ -1,17 +1,22 @@
-import { HttpResponse } from '@/api/interceptor'
+import { ApiResponse, HttpResponse } from '@/api/interceptor'
 import { AxiosResponse } from 'axios'
-import { ref, UnwrapRef } from 'vue'
+import { Ref, ref, UnwrapRef } from 'vue'
 import useLoading from './loading'
+
+export interface UseRequestReturn<T> {
+  loading: Ref<boolean>
+  response: Ref<UnwrapRef<T>>
+}
 
 export default function useRequest<T>(
   api: () => Promise<AxiosResponse<HttpResponse<T>>>,
-  defaultValue = [] as unknown as T,
+  defaultValue: T,
   isLoading = true
-) {
+): UseRequestReturn<T> {
   const { loading, setLoading } = useLoading(isLoading)
-  const response = ref<T>(defaultValue)
+  const response = ref<T>(defaultValue) as Ref<UnwrapRef<T>>
   api()
-    .then((res) => {
+    .then((res: ApiResponse<T>) => {
       response.value = res.data.data as UnwrapRef<T>
     })
     .finally(() => {

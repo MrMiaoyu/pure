@@ -23,6 +23,12 @@ export type ApiService<TData, TResponse = unknown> = (
   config?: AxiosRequestConfig
 ) => Promise<AxiosResponse<HttpResponse<TResponse>>>
 
+export type ApiRequestConfig<T = unknown> = AxiosRequestConfig<T>
+
+export type ApiResponse<T> = AxiosResponse<HttpResponse<T>>
+
+export type ApiError = AxiosError<{ msg?: string }>
+
 if (import.meta.env.VITE_API_BASE_URL) {
   axios.defaults.baseURL = import.meta.env.VITE_API_BASE_URL
 }
@@ -64,7 +70,7 @@ axios.interceptors.response.use(
     }
     return response
   },
-  (error: AxiosError<{ msg?: string }>) => {
+  (error: ApiError) => {
     Message.error({
       content: error.response?.data?.msg || 'Request Error',
       duration: 5 * 1000,

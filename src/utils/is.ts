@@ -1,10 +1,10 @@
 const opt = Object.prototype.toString
 
-export function isArray(obj: unknown): obj is unknown[] {
+export function isArray<T = unknown>(obj: unknown): obj is T[] {
   return opt.call(obj) === '[object Array]'
 }
 
-export function isObject(obj: unknown): obj is Record<string, unknown> {
+export function isObject<T extends Record<string, unknown> = Record<string, unknown>>(obj: unknown): obj is T {
   return opt.call(obj) === '[object Object]'
 }
 
@@ -36,7 +36,7 @@ export function isNull(obj: unknown): obj is null {
   return obj === null
 }
 
-export function isFunction(obj: unknown): obj is (...args: unknown[]) => unknown {
+export function isFunction<T extends (...args: unknown[]) => unknown = (...args: unknown[]) => unknown>(obj: unknown): obj is T {
   return typeof obj === 'function'
 }
 
@@ -44,7 +44,7 @@ export function isEmptyObject(obj: unknown): boolean {
   return isObject(obj) && Object.keys(obj).length === 0
 }
 
-export function isExist(obj: unknown): boolean {
+export function isExist<T>(obj: T | null | undefined): obj is T {
   return !!obj || obj === 0
 }
 

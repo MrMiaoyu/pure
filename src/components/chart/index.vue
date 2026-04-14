@@ -3,36 +3,29 @@
 </template>
 
 <script lang="ts" setup>
+import { EChartsOption } from 'echarts'
 import { nextTick, ref } from 'vue'
 import VCharts from 'vue-echarts'
 // import { useAppStore } from '@/store';
 
-defineProps({
-  options: {
-    type: Object,
-    default() {
-      return {}
-    },
-  },
-  autoResize: {
-    type: Boolean,
-    default: true,
-  },
-  width: {
-    type: String,
-    default: '100%',
-  },
-  height: {
-    type: String,
-    default: '100%',
-  },
+interface ChartProps {
+  options: EChartsOption
+  autoResize?: boolean
+  width?: string
+  height?: string
+}
+
+withDefaults(defineProps<ChartProps>(), {
+  autoResize: true,
+  width: '100%',
+  height: '100%',
 })
 // const appStore = useAppStore();
 // const theme = computed(() => {
 //   if (appStore.theme === 'dark') return 'dark';
 //   return '';
 // });
-const renderChart = ref(false)
+const renderChart = ref<boolean>(false)
 // wait container expand
 nextTick(() => {
   renderChart.value = true

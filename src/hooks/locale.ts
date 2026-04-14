@@ -1,13 +1,20 @@
 import { Message } from '@arco-design/web-vue'
-import { computed } from 'vue'
+import { ComputedRef, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-export default function useLocale() {
+export type LocaleType = 'zh-CN' | 'en-US'
+
+export interface UseLocaleReturn {
+  currentLocale: ComputedRef<string>
+  changeLocale: (value: string) => void
+}
+
+export default function useLocale(): UseLocaleReturn {
   const i18 = useI18n()
-  const currentLocale = computed(() => {
+  const currentLocale = computed<string>(() => {
     return i18.locale.value
   })
-  const changeLocale = (value: string) => {
+  const changeLocale = (value: string): void => {
     if (i18.locale.value === value) {
       return
     }
