@@ -1,17 +1,14 @@
 import { setRouteEmitter } from '@/utils/route-listener'
 import type { Router } from 'vue-router'
 import setupPermissionGuard from './permission'
-import setupUserLoginInfoGuard from './userLoginInfo'
 
-function setupPageGuard(router: Router) {
+function setupPageGuard(router: Router): void {
   router.beforeEach(async (to) => {
-    // emit route change
     setRouteEmitter(to)
   })
 }
 
-export default function createRouteGuard(router: Router) {
+export default function createRouteGuard(router: Router): void {
   setupPageGuard(router)
-  setupUserLoginInfoGuard(router)
   setupPermissionGuard(router)
 }
