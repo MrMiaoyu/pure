@@ -1,7 +1,7 @@
 import { LoginData, getUserInfo, login as userLogin, logout as userLogout } from '@/api/user'
 import { clearToken, setToken } from '@/utils/auth'
-import { removeRouteListener } from '@/utils/route-listener'
 import { defineStore } from 'pinia'
+import { logoutHandler } from '../../utils'
 import useAppStore from '../app'
 import { UserState } from './types'
 
@@ -65,13 +65,31 @@ const useUserStore = defineStore('user', {
         throw err
       }
     },
+
+    /**
+     * 执行登出回调操作
+     * 抽离的业务逻辑单元，可被复用
+     */
     logoutCallBack() {
       const appStore = useAppStore()
-      this.resetInfo()
-      clearToken()
-      removeRouteListener()
-      appStore.clearServerMenu()
+      return logoutHandler.executeLogout({
+        resetUserInfo: () => this.resetInfo(),
+        clearServerMenu: () => appStore.clearServerMenu(),
+      })
     },
+
+    /**
+     * 异步执行登出回调操作
+     * 用于需要异步处理的场景
+     */
+    async logoutCallBackAsync() {
+      const appStore = useAppStore()
+      return logoutHandler.executeLogoutAsync({
+        resetUserInfo: () => this.resetInfo(),
+        clearServerMenu: () => appStore.clearServerMenu(),
+      })
+    },
+
     // Logout
     async logout() {
       try {
