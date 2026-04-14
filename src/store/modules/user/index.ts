@@ -1,8 +1,9 @@
 import { LoginData, getUserInfo, login as userLogin, logout as userLogout } from '@/api/user'
+import { executeLogoutCallback, type LogoutContext } from '@/services/logout-service'
 import { clearToken, setToken } from '@/utils/auth'
+import { handleStoreError } from '@/utils/error-handler'
 import { removeRouteListener } from '@/utils/route-listener'
 import { defineStore } from 'pinia'
-import useAppStore from '../app'
 import { UserState } from './types'
 
 const useUserStore = defineStore('user', {
@@ -38,46 +39,56 @@ const useUserStore = defineStore('user', {
         resolve(this.role)
       })
     },
-    // Set user's information
     setInfo(partial: Partial<UserState>) {
       this.$patch(partial)
     },
 
-    // Reset user's information
     resetInfo() {
       this.$reset()
     },
 
-    // Get user's information
     async info() {
-      const res = await getUserInfo()
-
-      this.setInfo(res.data)
+      try {
+        const res = await getUserInfo()
+        this.setInfo(res.data)
+      } catch (error) {
+        handleStoreError(error, { showMessage: true })
+        throw error
+      }
     },
 
-    // Login
     async login(loginForm: LoginData) {
       try {
         const res = await userLogin(loginForm)
         setToken(res.data.token)
-      } catch (err) {
+      } catch (error) {
         clearToken()
-        throw err
+        handleStoreError(error, { showMessage: true })
+        throw error
       }
     },
-    logoutCallBack() {
+
+    async logoutCallBack() {
+      const { default: useAppStore } = await import('@/store/modules/app')
       const appStore = useAppStore()
-      this.resetInfo()
-      clearToken()
-      removeRouteListener()
-      appStore.clearServerMenu()
+
+      const context: LogoutContext = {
+        resetUserInfo: () => this.resetInfo(),
+        clearToken: () => clearToken(),
+        removeRouteListener: () => removeRouteListener(),
+        clearServerMenu: () => appStore.clearServerMenu(),
+      }
+
+      await executeLogoutCallback(context)
     },
-    // Logout
+
     async logout() {
       try {
         await userLogout()
+      } catch (error) {
+        handleStoreError(error, { showMessage: false })
       } finally {
-        this.logoutCallBack()
+        await this.logoutCallBack()
       }
     },
   },
