@@ -153,6 +153,10 @@ import { computed, inject, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import MessageBox from '../message-box/index.vue'
 
+defineOptions({
+  name: 'NavBar',
+})
+
 const { t } = useI18n()
 
 const appStore = useAppStore()

@@ -13,6 +13,10 @@
 import { useTabBarStore } from '@/store'
 import { computed } from 'vue'
 
+defineOptions({
+  name: 'PageLayout',
+})
+
 const tabBarStore = useTabBarStore()
 
 const cacheList = computed(() => tabBarStore.getCacheList)

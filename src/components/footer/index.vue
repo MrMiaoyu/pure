@@ -12,6 +12,10 @@
 <script lang="ts" setup>
 import { ref } from 'vue'
 
+defineOptions({
+  name: 'Footer',
+})
+
 const currentYear = ref(new Date().getFullYear())
 </script>
 
