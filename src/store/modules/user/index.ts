@@ -38,24 +38,19 @@ const useUserStore = defineStore('user', {
         resolve(this.role)
       })
     },
-    // Set user's information
     setInfo(partial: Partial<UserState>) {
       this.$patch(partial)
     },
 
-    // Reset user's information
     resetInfo() {
       this.$reset()
     },
 
-    // Get user's information
     async info() {
       const res = await getUserInfo()
-
       this.setInfo(res.data)
     },
 
-    // Login
     async login(loginForm: LoginData) {
       try {
         const res = await userLogin(loginForm)
@@ -67,12 +62,12 @@ const useUserStore = defineStore('user', {
     },
     logoutCallBack() {
       const appStore = useAppStore()
+
       this.resetInfo()
       clearToken()
       removeRouteListener()
       appStore.clearServerMenu()
     },
-    // Logout
     async logout() {
       try {
         await userLogout()

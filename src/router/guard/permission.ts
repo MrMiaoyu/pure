@@ -1,4 +1,4 @@
-import NProgress from 'nprogress' // progress bar
+import NProgress from 'nprogress'
 import type { Router, RouteRecordNormalized } from 'vue-router'
 
 import usePermission from '@/hooks/permission'
@@ -19,7 +19,15 @@ export default function setupPermissionGuard(router: Router) {
       // 根据需要自行完善来源于服务端的菜单配置的permission逻辑
       // Refine the permission logic from the server's menu configuration as needed
       if (!appStore.appAsyncMenus.length && !WHITE_LIST.find((el) => el.name === to.name)) {
-        await appStore.fetchServerMenuConfig()
+        const { showLoading, showSuccess, showError } = useNotification()
+        const notificationId = 'menuNotice'
+        try {
+          showLoading('loading', notificationId)
+          await appStore.fetchServerMenuConfig()
+          showSuccess('success', notificationId)
+        } catch (error) {
+          showError('error', notificationId)
+        }
       }
       const serverMenuConfig = [...appStore.appAsyncMenus, ...WHITE_LIST]
 
