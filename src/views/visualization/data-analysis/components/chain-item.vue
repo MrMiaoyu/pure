@@ -29,8 +29,7 @@ import useLoading from '@/hooks/loading'
 import { CSSProperties, PropType, ref } from 'vue'
 
 const barChartOptionsFactory = () => {
-  const data = ref<any>([])
-  // @ts-ignore
+  const data = ref<{ value: number; itemStyle?: { color: string } }[]>([])
   const { chartOption } = useChartOption(() => {
     return {
       grid: {
@@ -52,7 +51,8 @@ const barChartOptionsFactory = () => {
       },
       series: {
         name: 'total',
-        data,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        data: data as any,
         type: 'bar',
         barWidth: 7,
         itemStyle: {
@@ -122,8 +122,7 @@ const lineChartOptionsFactory = () => {
 }
 
 const pieChartOptionsFactory = () => {
-  const data = ref<any>([])
-  // @ts-ignore
+  const data = ref<{ name: string; value: number }[]>([])
   const { chartOption } = useChartOption(() => {
     return {
       grid: {
@@ -155,7 +154,8 @@ const pieChartOptionsFactory = () => {
           label: {
             show: false,
           },
-          data,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          data: data as any,
         },
       ],
     }
@@ -223,7 +223,10 @@ const fetchData = async (params: PublicOpinionAnalysis) => {
       chartOption.value = lineChartOption.value
     } else {
       chartData.forEach((el) => {
-        pieData.value.push(el)
+        pieData.value.push({
+          name: el.name,
+          value: el.y,
+        })
       })
       chartOption.value = pieChartOption.value
     }

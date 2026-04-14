@@ -76,13 +76,14 @@ export function queryCertification() {
   return axios.post<UnitCertification>('/api/user/certification')
 }
 
+import { AxiosProgressEvent } from 'axios'
+
 export function userUploadApi(
   data: FormData,
   config: {
     controller: AbortController
-    onUploadProgress?: (progressEvent: any) => void
+    onUploadProgress?: (progressEvent: AxiosProgressEvent) => void
   }
 ) {
-  // const controller = new AbortController();
   return axios.post('/api/user/upload', data, config)
 }

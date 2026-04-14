@@ -40,6 +40,7 @@ const { loading, setLoading } = useLoading(true)
 const count = ref(0)
 const growth = ref(100)
 const isUp = computed(() => growth.value > 50)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const chartData = ref<any>([])
 const { chartOption } = useChartOption(() => {
   return {
@@ -63,7 +64,8 @@ const { chartOption } = useChartOption(() => {
     },
     series: [
       {
-        data: chartData.value,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        data: chartData as any,
         ...(props.chartType === 'bar'
           ? {
               type: 'bar',

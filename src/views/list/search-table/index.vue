@@ -349,17 +349,16 @@ const handleSelectDensity = (val: string | number | Record<string, any> | undefi
 
 const handleChange = (checked: boolean | (string | boolean | number)[], column: Column, index: number) => {
   if (!checked) {
-    cloneColumns.value = showColumns.value.filter((item) => item.dataIndex !== column.dataIndex)
+    cloneColumns.value = showColumns.value.filter((item: Column) => item.dataIndex !== column.dataIndex)
   } else {
     cloneColumns.value.splice(index, 0, column)
   }
 }
 
-const exchangeArray = <T extends Array<any>>(array: T, beforeIdx: number, newIdx: number, isDeep = false): T => {
+const exchangeArray = <T extends unknown[]>(array: T, beforeIdx: number, newIdx: number, isDeep = false): T => {
   const newArray = isDeep ? cloneDeep(array) : array
   if (beforeIdx > -1 && newIdx > -1) {
-    // 先替换后面的，然后拿到替换的结果替换前面的
-    newArray.splice(beforeIdx, 1, newArray.splice(newIdx, 1, newArray[beforeIdx]).pop())
+    newArray.splice(beforeIdx, 1, newArray.splice(newIdx, 1, newArray[beforeIdx]).pop() as T[number])
   }
   return newArray
 }
@@ -369,10 +368,10 @@ const popupVisibleChange = (val: boolean) => {
     nextTick(() => {
       const el = document.getElementById('tableSetting') as HTMLElement
       const sortable = new Sortable(el, {
-        onEnd(e: any) {
+        onEnd(e: Sortable.SortableEvent) {
           const { oldIndex, newIndex } = e
-          exchangeArray(cloneColumns.value, oldIndex, newIndex)
-          exchangeArray(showColumns.value, oldIndex, newIndex)
+          exchangeArray(cloneColumns.value, oldIndex as number, newIndex as number)
+          exchangeArray(showColumns.value, oldIndex as number, newIndex as number)
         },
       })
     })
@@ -383,7 +382,7 @@ watch(
   () => columns.value,
   (val) => {
     cloneColumns.value = cloneDeep(val)
-    cloneColumns.value.forEach((item, index) => {
+    cloneColumns.value.forEach((item: Column, index: number) => {
       item.checked = true
     })
     showColumns.value = cloneDeep(cloneColumns.value)

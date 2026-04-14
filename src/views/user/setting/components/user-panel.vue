@@ -84,7 +84,6 @@ const uploadChange = (fileItemList: FileItem[], fileItem: FileItem) => {
   fileList.value = [fileItem]
 }
 const customRequest = (options: RequestOption) => {
-  // docs: https://axios-http.com/docs/cancellation
   const controller = new AbortController()
 
   ;(async function requestWrap() {
@@ -92,18 +91,15 @@ const customRequest = (options: RequestOption) => {
     onProgress(20)
     const formData = new FormData()
     formData.append(name as string, fileItem.file as Blob)
-    const onUploadProgress = (event: ProgressEvent) => {
+    const onUploadProgress = (event: { loaded: number; total?: number; progress?: number }) => {
       let percent
-      if (event.total > 0) {
+      if (event.total && event.total > 0) {
         percent = (event.loaded / event.total) * 100
       }
-      onProgress(parseInt(String(percent), 10), event)
+      onProgress(parseInt(String(percent), 10))
     }
 
     try {
-      // https://github.com/axios/axios/issues/1630
-      // https://github.com/nuysoft/Mock/issues/127
-
       const res = await userUploadApi(formData, {
         controller,
         onUploadProgress,
