@@ -13,6 +13,10 @@ import { useAppStore } from '@/store'
 import { PropType } from 'vue'
 import FormWrapper from './form-wrapper.vue'
 
+defineOptions({
+  name: 'Block',
+})
+
 interface OptionsProps {
   name: string
   key: string

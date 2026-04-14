@@ -4,7 +4,7 @@
       <div class="tab-bar-box">
         <div class="tab-bar-scroll">
           <div class="tags-wrap">
-            <tab-item v-for="(tag, index) in tagList" :key="tag.fullPath" :index="index" :item-data="tag" />
+            <TabItem v-for="(tag, index) in tagList" :key="tag.fullPath" :index="index" :item-data="tag" />
           </div>
         </div>
         <div class="tag-bar-operation"></div>
@@ -18,7 +18,11 @@ import { useAppStore, useTabBarStore } from '@/store'
 import { listenerRouteChange, removeRouteListener } from '@/utils/route-listener'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import type { RouteLocationNormalized } from 'vue-router'
-import tabItem from './tab-item.vue'
+import TabItem from './tab-item.vue'
+
+defineOptions({
+  name: 'TabBar',
+})
 
 const appStore = useAppStore()
 const tabBarStore = useTabBarStore()

@@ -51,6 +51,10 @@ import type { TagProps } from '@/store/modules/tab-bar/types'
 import { PropType, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+defineOptions({
+  name: 'TabItem',
+})
+
 // eslint-disable-next-line no-shadow
 enum Eaction {
   reload = 'reload',

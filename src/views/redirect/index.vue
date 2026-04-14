@@ -5,6 +5,10 @@
 <script lang="ts" setup>
 import { useRouter, useRoute } from 'vue-router'
 
+defineOptions({
+  name: 'Redirect',
+})
+
 const router = useRouter()
 const route = useRoute()
 

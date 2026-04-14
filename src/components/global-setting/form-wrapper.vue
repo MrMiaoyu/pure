@@ -10,6 +10,10 @@
 </template>
 
 <script lang="ts" setup>
+defineOptions({
+  name: 'FormWrapper',
+})
+
 const props = defineProps({
   type: {
     type: String,

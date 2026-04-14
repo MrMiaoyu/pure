@@ -12,6 +12,10 @@
 <script lang="ts" setup>
 import { PropType } from 'vue'
 
+defineOptions({
+  name: 'Breadcrumb',
+})
+
 defineProps({
   items: {
     type: Array as PropType<string[]>,

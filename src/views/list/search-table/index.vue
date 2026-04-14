@@ -100,7 +100,7 @@
             </a-tooltip>
             <template #content>
               <a-doption v-for="item in densityList" :key="item.value" :value="item.value" :class="{ active: item.value === size }">
-                <span>{{ item.name }}</span>
+                <span>{{ $t(`searchTable.size.${item.value}`) }}</span>
               </a-doption>
             </template>
           </a-dropdown>
@@ -114,7 +114,7 @@
                       <icon-drag-arrow />
                     </div>
                     <div>
-                      <a-checkbox v-model="item.checked" @change="handleChange($event, item as TableColumnData, index)"></a-checkbox>
+                      <a-checkbox v-model="item.checked" @change="handleChange($event, item, index)"></a-checkbox>
                     </div>
                     <div class="title">
                       {{ item.title === '#' ? '序列号' : item.title }}
@@ -181,18 +181,20 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, reactive, watch, nextTick } from 'vue'
+defineOptions({
+  name: 'SearchTable',
+})
+
+import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import useLoading from '@/hooks/loading'
-import { queryPolicyList, PolicyRecord, PolicyParams } from '@/api/list'
-import { Pagination } from '@/types/global'
+import { useTable } from '@/hooks/table'
+import { queryPolicyList, PolicyRecord } from '@/api/list'
 import type { SelectOptionData } from '@arco-design/web-vue/es/select/interface'
 import type { TableColumnData } from '@arco-design/web-vue/es/table/interface'
-import cloneDeep from 'lodash/cloneDeep'
-import Sortable from 'sortablejs'
 
-type SizeProps = 'mini' | 'small' | 'medium' | 'large'
-type Column = TableColumnData & { checked?: true }
+const { loading, setLoading } = useLoading(true)
+const { t } = useI18n()
 
 const generateFormModel = () => {
   return {
@@ -204,41 +206,10 @@ const generateFormModel = () => {
     status: '',
   }
 }
-const { loading, setLoading } = useLoading(true)
-const { t } = useI18n()
-const renderData = ref<PolicyRecord[]>([])
+
 const formModel = ref(generateFormModel())
-const cloneColumns = ref<Column[]>([])
-const showColumns = ref<Column[]>([])
 
-const size = ref<SizeProps>('medium')
-
-const basePagination: Pagination = {
-  current: 1,
-  pageSize: 20,
-}
-const pagination = reactive({
-  ...basePagination,
-})
-const densityList = computed(() => [
-  {
-    name: t('searchTable.size.mini'),
-    value: 'mini',
-  },
-  {
-    name: t('searchTable.size.small'),
-    value: 'small',
-  },
-  {
-    name: t('searchTable.size.medium'),
-    value: 'medium',
-  },
-  {
-    name: t('searchTable.size.large'),
-    value: 'large',
-  },
-])
-const columns = computed<TableColumnData[]>(() => [
+const getColumns = (): TableColumnData[] => [
   {
     title: t('searchTable.columns.index'),
     dataIndex: 'index',
@@ -279,7 +250,36 @@ const columns = computed<TableColumnData[]>(() => [
     dataIndex: 'operations',
     slotName: 'operations',
   },
-])
+]
+
+const basePagination = {
+  current: 1,
+  pageSize: 20,
+}
+
+const {
+  renderData,
+  cloneColumns,
+  showColumns,
+  size,
+  pagination,
+  densityList,
+  fetchData,
+  onPageChange,
+  handleSelectDensity,
+  handleChange,
+  popupVisibleChange,
+} = useTable<PolicyRecord>({
+  getColumns,
+  basePagination,
+  fetchData: async (params) => {
+    setLoading(true)
+    const result = await queryPolicyList(params)
+    setLoading(false)
+    return result
+  },
+})
+
 const contentTypeOptions = computed<SelectOptionData[]>(() => [
   {
     label: t('searchTable.form.contentType.img'),
@@ -294,6 +294,7 @@ const contentTypeOptions = computed<SelectOptionData[]>(() => [
     value: 'verticalVideo',
   },
 ])
+
 const filterTypeOptions = computed<SelectOptionData[]>(() => [
   {
     label: t('searchTable.form.filterType.artificial'),
@@ -304,6 +305,7 @@ const filterTypeOptions = computed<SelectOptionData[]>(() => [
     value: 'rules',
   },
 ])
+
 const statusOptions = computed<SelectOptionData[]>(() => [
   {
     label: t('searchTable.form.status.online'),
@@ -314,88 +316,19 @@ const statusOptions = computed<SelectOptionData[]>(() => [
     value: 'offline',
   },
 ])
-const fetchData = async (params: PolicyParams = { current: 1, pageSize: 20 }) => {
-  setLoading(true)
-  try {
-    const { data } = await queryPolicyList(params)
-    renderData.value = data.list
-    pagination.current = params.current
-    pagination.total = data.total
-  } catch (err) {
-    // you can report use errorHandler or other
-  } finally {
-    setLoading(false)
-  }
-}
 
 const search = () => {
   fetchData({
     ...basePagination,
     ...formModel.value,
-  } as unknown as PolicyParams)
-}
-const onPageChange = (current: number) => {
-  fetchData({ ...basePagination, current })
+  })
 }
 
-fetchData()
 const reset = () => {
   formModel.value = generateFormModel()
 }
 
-const handleSelectDensity = (val: string | number | Record<string, any> | undefined, e: Event) => {
-  size.value = val as SizeProps
-}
-
-const handleChange = (checked: boolean | (string | boolean | number)[], column: Column, index: number) => {
-  if (!checked) {
-    cloneColumns.value = showColumns.value.filter((item) => item.dataIndex !== column.dataIndex)
-  } else {
-    cloneColumns.value.splice(index, 0, column)
-  }
-}
-
-const exchangeArray = <T extends Array<any>>(array: T, beforeIdx: number, newIdx: number, isDeep = false): T => {
-  const newArray = isDeep ? cloneDeep(array) : array
-  if (beforeIdx > -1 && newIdx > -1) {
-    // 先替换后面的，然后拿到替换的结果替换前面的
-    newArray.splice(beforeIdx, 1, newArray.splice(newIdx, 1, newArray[beforeIdx]).pop())
-  }
-  return newArray
-}
-
-const popupVisibleChange = (val: boolean) => {
-  if (val) {
-    nextTick(() => {
-      const el = document.getElementById('tableSetting') as HTMLElement
-      const sortable = new Sortable(el, {
-        onEnd(e: any) {
-          const { oldIndex, newIndex } = e
-          exchangeArray(cloneColumns.value, oldIndex, newIndex)
-          exchangeArray(showColumns.value, oldIndex, newIndex)
-        },
-      })
-    })
-  }
-}
-
-watch(
-  () => columns.value,
-  (val) => {
-    cloneColumns.value = cloneDeep(val)
-    cloneColumns.value.forEach((item, index) => {
-      item.checked = true
-    })
-    showColumns.value = cloneDeep(cloneColumns.value)
-  },
-  { deep: true, immediate: true }
-)
-</script>
-
-<script lang="ts">
-export default {
-  name: 'SearchTable',
-}
+fetchData(basePagination)
 </script>
 
 <style scoped lang="less">

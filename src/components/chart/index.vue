@@ -5,6 +5,10 @@
 <script lang="ts" setup>
 import { nextTick, ref } from 'vue'
 import VCharts from 'vue-echarts'
+
+defineOptions({
+  name: 'Chart',
+})
 // import { useAppStore } from '@/store';
 
 defineProps({
