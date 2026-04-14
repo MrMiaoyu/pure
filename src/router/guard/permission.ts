@@ -1,48 +1,106 @@
-import NProgress from 'nprogress' // progress bar
-import type { Router, RouteRecordNormalized } from 'vue-router'
+import NProgress from 'nprogress'
+import type { RouteLocationNormalized, Router } from 'vue-router'
+import { handleGuardError } from './handlers'
+import { dynamicMenuProcessor, RouteProcessorPipeline, staticMenuProcessor, whiteListProcessor } from './processors'
+import { GuardErrorType } from './types'
 
-import usePermission from '@/hooks/permission'
-import { useAppStore, useUserStore } from '@/store'
-import { NOT_FOUND, WHITE_LIST } from '../constants'
-import { appRoutes } from '../routes'
+function createPipeline(): RouteProcessorPipeline {
+  const pipeline = new RouteProcessorPipeline()
+  pipeline.register(whiteListProcessor)
+  pipeline.register(dynamicMenuProcessor)
+  pipeline.register(staticMenuProcessor)
+  return pipeline
+}
 
-export default function setupPermissionGuard(router: Router) {
-  router.beforeEach(async (to, from, next) => {
-    const appStore = useAppStore()
-    const userStore = useUserStore()
-    const Permission = usePermission()
-    const permissionsAllow = Permission.accessRouter(to)
-    if (appStore.menuFromServer) {
-      // 针对来自服务端的菜单配置进行处理
-      // Handle routing configuration from the server
+const pipeline = createPipeline()
 
-      // 根据需要自行完善来源于服务端的菜单配置的permission逻辑
-      // Refine the permission logic from the server's menu configuration as needed
-      if (!appStore.appAsyncMenus.length && !WHITE_LIST.find((el) => el.name === to.name)) {
-        await appStore.fetchServerMenuConfig()
-      }
-      const serverMenuConfig = [...appStore.appAsyncMenus, ...WHITE_LIST]
+async function checkUserAuthentication(to: RouteLocationNormalized, userStore: any): Promise<void> {
+  if (!userStore.role) {
+    try {
+      await userStore.info()
+    } catch (error) {
+      await userStore.logout()
+      throw new GuardError(GuardErrorType.USER_INFO_FETCH_FAILED, 'Failed to fetch user info', error instanceof Error ? error : undefined)
+    }
+  }
+}
 
-      let exist = false
-      while (serverMenuConfig.length && !exist) {
-        const element = serverMenuConfig.shift()
-        if (element?.name === to.name) exist = true
+async function handleAuthGuard(
+  to: RouteLocationNormalized,
+  from: RouteLocationNormalized
+): Promise<{ shouldProceed: boolean; redirectTarget?: any }> {
+  const userStore = (await import('@/store')).useUserStore()
+  const { isLogin } = await import('@/utils/auth')
 
-        if (element?.children) {
-          serverMenuConfig.push(...(element.children as unknown as RouteRecordNormalized[]))
-        }
-      }
-      if (exist && permissionsAllow) {
-        next()
-      } else next(NOT_FOUND)
-    } else {
-      // eslint-disable-next-line no-lonely-if
-      if (permissionsAllow) next()
-      else {
-        const destination = Permission.findFirstPermissionRoute(appRoutes, userStore.role) || NOT_FOUND
-        next(destination)
+  if (!isLogin()) {
+    if (to.name === 'login') {
+      return { shouldProceed: true }
+    }
+    return {
+      shouldProceed: false,
+      redirectTarget: {
+        name: 'login',
+        query: {
+          redirect: to.name,
+          ...to.query,
+        },
+      },
+    }
+  }
+
+  await checkUserAuthentication(to, userStore)
+
+  try {
+    const result = await pipeline.process(to, from)
+
+    if (result.canProceed) {
+      return { shouldProceed: true }
+    }
+
+    return {
+      shouldProceed: false,
+      redirectTarget: result.redirectTarget,
+    }
+  } catch (error) {
+    if (error instanceof GuardError) {
+      const errorResult = handleGuardError(error, to)
+      return {
+        shouldProceed: errorResult.shouldProceed,
+        redirectTarget: errorResult.redirectTarget,
       }
     }
-    NProgress.done()
+
+    const guardError = new GuardError(
+      GuardErrorType.UNKNOWN,
+      'Unexpected error during route processing',
+      error instanceof Error ? error : undefined
+    )
+    const errorResult = handleGuardError(guardError, to)
+    return {
+      shouldProceed: errorResult.shouldProceed,
+      redirectTarget: errorResult.redirectTarget,
+    }
+  }
+}
+
+export default function setupPermissionGuard(router: Router): void {
+  router.beforeEach(async (to, from) => {
+    NProgress.start()
+
+    try {
+      const result = await handleAuthGuard(to, from)
+
+      if (result.shouldProceed) {
+        return true
+      }
+
+      if (result.redirectTarget) {
+        return result.redirectTarget
+      }
+
+      return false
+    } finally {
+      NProgress.done()
+    }
   })
 }
