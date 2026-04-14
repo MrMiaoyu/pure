@@ -48,7 +48,7 @@ const useAppStore = defineStore('app', {
       let notifyInstance: NotificationReturn | null = null
       try {
         notifyInstance = Notification.info({
-          id: 'menuNotice', // Keep the instance id the same
+          id: 'menuNotice',
           content: 'loading',
           closable: true,
         })
@@ -60,12 +60,12 @@ const useAppStore = defineStore('app', {
           closable: true,
         })
       } catch (error) {
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         notifyInstance = Notification.error({
           id: 'menuNotice',
           content: 'error',
           closable: true,
         })
+        throw error
       }
     },
     clearServerMenu() {
