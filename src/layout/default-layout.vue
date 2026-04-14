@@ -64,6 +64,10 @@ import { computed, onMounted, provide, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import PageLayout from './page-layout.vue'
 
+defineOptions({
+  name: 'DefaultLayout',
+})
+
 const isInit = ref(false)
 const appStore = useAppStore()
 const userStore = useUserStore()

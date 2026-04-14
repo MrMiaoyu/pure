@@ -38,12 +38,10 @@
 import QualityInspection from './components/quality-inspection.vue'
 import TheService from './components/the-service.vue'
 import RulesPreset from './components/rules-preset.vue'
-</script>
 
-<script lang="ts">
-export default {
+defineOptions({
   name: 'Card',
-}
+})
 </script>
 
 <style scoped lang="less">

@@ -10,12 +10,10 @@
   </div>
 </template>
 
-<script lang="ts" setup></script>
-
-<script lang="ts">
-export default {
-  name: '403',
-}
+<script lang="ts" setup>
+defineOptions({
+  name: 'Exception403',
+})
 </script>
 
 <style scoped lang="less">

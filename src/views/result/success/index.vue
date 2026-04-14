@@ -29,12 +29,10 @@
   </div>
 </template>
 
-<script lang="ts" setup></script>
-
-<script lang="ts">
-export default {
-  name: 'Success',
-}
+<script lang="ts" setup>
+defineOptions({
+  name: 'ResultSuccess',
+})
 </script>
 
 <style scoped lang="less">

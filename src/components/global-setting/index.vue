@@ -30,6 +30,10 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Block from './block.vue'
 
+defineOptions({
+  name: 'GlobalSetting',
+})
+
 const emit = defineEmits(['cancel'])
 
 const appStore = useAppStore()

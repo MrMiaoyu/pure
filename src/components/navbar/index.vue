@@ -67,7 +67,7 @@
         >
           <div ref="refBtn" class="ref-btn"></div>
           <template #content>
-            <message-box />
+            <MessageBox />
           </template>
         </a-popover>
       </li>
@@ -152,6 +152,10 @@ import { useDark, useFullscreen, useToggle } from '@vueuse/core'
 import { computed, inject, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import MessageBox from '../message-box/index.vue'
+
+defineOptions({
+  name: 'NavBar',
+})
 
 const { t } = useI18n()
 
