@@ -67,7 +67,7 @@
         >
           <div ref="refBtn" class="ref-btn"></div>
           <template #content>
-            <message-box />
+            <MessageBox />
           </template>
         </a-popover>
       </li>

@@ -160,6 +160,10 @@ import { ref } from 'vue'
 import { FormInstance } from '@arco-design/web-vue/es/form'
 import useLoading from '@/hooks/loading'
 
+defineOptions({
+  name: 'Group',
+})
+
 const formData = ref({})
 const formRef = ref<FormInstance>()
 const { loading, setLoading } = useLoading()
@@ -171,12 +175,6 @@ const onSubmitClick = async () => {
   setTimeout(() => {
     setLoading(false)
   }, 1000)
-}
-</script>
-
-<script lang="ts">
-export default {
-  name: 'Group',
 }
 </script>
 

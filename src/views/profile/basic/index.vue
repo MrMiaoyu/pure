@@ -35,6 +35,10 @@ import { queryProfileBasic, ProfileBasicRes } from '@/api/profile'
 import ProfileItem from './components/profile-item.vue'
 import OperationLog from './components/operation-log.vue'
 
+defineOptions({
+  name: 'Basic',
+})
+
 const { loading, setLoading } = useLoading(true)
 const { loading: preLoading, setLoading: preSetLoading } = useLoading(true)
 const currentData = ref<ProfileBasicRes>({} as ProfileBasicRes)
@@ -63,12 +67,6 @@ const fetchPreData = async () => {
 }
 fetchCurrentData()
 fetchPreData()
-</script>
-
-<script lang="ts">
-export default {
-  name: 'Basic',
-}
 </script>
 
 <style scoped lang="less">
