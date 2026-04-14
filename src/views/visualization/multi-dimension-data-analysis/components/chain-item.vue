@@ -21,6 +21,7 @@ import { computed, ref } from 'vue'
 import useLoading from '@/hooks/loading'
 import { queryDataChainGrowth, DataChainGrowth } from '@/api/visualization'
 import useChartOption from '@/hooks/chart-option'
+import type { ChartDataItem } from '@/types/echarts'
 
 const props = defineProps({
   title: {
@@ -40,7 +41,7 @@ const { loading, setLoading } = useLoading(true)
 const count = ref(0)
 const growth = ref(100)
 const isUp = computed(() => growth.value > 50)
-const chartData = ref<any>([])
+const chartData = ref<ChartDataItem[]>([])
 const { chartOption } = useChartOption(() => {
   return {
     grid: {
@@ -97,7 +98,9 @@ const fetchData = async (params: DataChainGrowth) => {
           },
         })
       } else {
-        chartData.value.push(el)
+        chartData.value.push({
+          value: el,
+        })
       }
     })
   } catch (err) {

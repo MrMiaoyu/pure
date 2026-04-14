@@ -26,11 +26,11 @@
 import { PublicOpinionAnalysis, PublicOpinionAnalysisRes, queryPublicOpinionAnalysis } from '@/api/visualization'
 import useChartOption from '@/hooks/chart-option'
 import useLoading from '@/hooks/loading'
+import type { ChartDataItem } from '@/types/echarts'
 import { CSSProperties, PropType, ref } from 'vue'
 
 const barChartOptionsFactory = () => {
-  const data = ref<any>([])
-  // @ts-ignore
+  const data = ref<ChartDataItem[]>([])
   const { chartOption } = useChartOption(() => {
     return {
       grid: {
@@ -52,7 +52,7 @@ const barChartOptionsFactory = () => {
       },
       series: {
         name: 'total',
-        data,
+        data: data.value,
         type: 'bar',
         barWidth: 7,
         itemStyle: {
@@ -122,8 +122,7 @@ const lineChartOptionsFactory = () => {
 }
 
 const pieChartOptionsFactory = () => {
-  const data = ref<any>([])
-  // @ts-ignore
+  const data = ref<{ name: string; value: number }[]>([])
   const { chartOption } = useChartOption(() => {
     return {
       grid: {
@@ -155,7 +154,7 @@ const pieChartOptionsFactory = () => {
           label: {
             show: false,
           },
-          data,
+          data: data.value,
         },
       ],
     }
@@ -223,7 +222,10 @@ const fetchData = async (params: PublicOpinionAnalysis) => {
       chartOption.value = lineChartOption.value
     } else {
       chartData.forEach((el) => {
-        pieData.value.push(el)
+        pieData.value.push({
+          name: el.name,
+          value: el.y,
+        })
       })
       chartOption.value = pieChartOption.value
     }
