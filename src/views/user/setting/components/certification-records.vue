@@ -44,7 +44,7 @@ import { CertificationRecord } from '@/api/user-center'
 
 defineProps({
   renderData: {
-    type: Array as PropType<CertificationRecord>,
+    type: Array as PropType<CertificationRecord[]>,
     default() {
       return []
     },

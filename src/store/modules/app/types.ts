@@ -1,7 +1,10 @@
 import type { RouteRecordNormalized } from 'vue-router'
 
+export type ThemeType = 'dark' | 'light'
+export type DeviceType = 'mobile' | 'desktop'
+
 export interface AppState {
-  theme: string
+  theme: ThemeType
   colorWeak: boolean
   navbar: boolean
   menu: boolean
@@ -12,7 +15,7 @@ export interface AppState {
   themeColor: string
   menuWidth: number
   globalSettings: boolean
-  device: string
+  device: DeviceType
   tabBar: boolean
   menuFromServer: boolean
   serverMenu: RouteRecordNormalized[]

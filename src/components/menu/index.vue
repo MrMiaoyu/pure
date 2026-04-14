@@ -10,6 +10,7 @@ import { RouteRecordRaw, useRoute, useRouter } from 'vue-router'
 import useMenuTree from './use-menu-tree'
 
 export default defineComponent({
+  name: 'MenuComponent',
   emit: ['collapse'],
   setup() {
     const { t } = useI18n()

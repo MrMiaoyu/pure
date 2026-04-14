@@ -50,6 +50,7 @@ import type { FileItem, RequestOption } from '@arco-design/web-vue/es/upload/int
 import { useUserStore } from '@/store'
 import { userUploadApi } from '@/api/user-center'
 import type { DescData } from '@arco-design/web-vue/es/descriptions/interface'
+import type { AxiosProgressEvent } from 'axios'
 
 const userStore = useUserStore()
 const file = {
@@ -92,12 +93,12 @@ const customRequest = (options: RequestOption) => {
     onProgress(20)
     const formData = new FormData()
     formData.append(name as string, fileItem.file as Blob)
-    const onUploadProgress = (event: ProgressEvent) => {
+    const onUploadProgress = (event: AxiosProgressEvent) => {
       let percent
-      if (event.total > 0) {
+      if (event.total && event.total > 0) {
         percent = (event.loaded / event.total) * 100
       }
-      onProgress(parseInt(String(percent), 10), event)
+      onProgress(parseInt(String(percent), 10))
     }
 
     try {

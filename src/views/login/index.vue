@@ -34,21 +34,16 @@
   </div>
 </template>
 
-<script lang="ts">
-import { defineComponent, ref } from 'vue'
+<script lang="ts" setup>
+import { ref } from 'vue'
 import LoginBanner from './components/banner.vue'
 import LoginForm from './components/login-form.vue'
 
-export default defineComponent({
-  components: {
-    LoginBanner,
-    LoginForm,
-  },
-  setup() {
-    const showQr = ref(false)
-    return { showQr }
-  },
+defineOptions({
+  name: 'login',
 })
+
+const showQr = ref(false)
 </script>
 
 <style lang="less" scoped>

@@ -37,6 +37,10 @@ import BaseInfo from './components/base-info.vue'
 import ChannelInfo from './components/channel-info.vue'
 import Success from './components/success.vue'
 
+defineOptions({
+  name: 'Step',
+})
+
 const { loading, setLoading } = useLoading(false)
 const step = ref(1)
 const submitModel = ref<UnitChannelModel>({} as UnitChannelModel)
@@ -71,12 +75,6 @@ const changeStep = (direction: string | number, model: BaseInfoModel | ChannelIn
   } else if (direction === 'backward') {
     step.value -= 1
   }
-}
-</script>
-
-<script lang="ts">
-export default {
-  name: 'Step',
 }
 </script>
 

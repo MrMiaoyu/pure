@@ -30,7 +30,7 @@
       </a-form-item>
       <a-space :size="16" direction="vertical">
         <div class="login-form-password-actions">
-          <a-checkbox checked="rememberPassword" :model-value="loginConfig.rememberPassword" @change="setRememberPassword as any">
+          <a-checkbox checked="rememberPassword" :model-value="loginConfig.rememberPassword" @change="(value: boolean) => setRememberPassword(value)">
             {{ $t('login.form.rememberPassword') }}
           </a-checkbox>
           <a-link>{{ $t('login.form.forgetPassword') }}</a-link>
@@ -70,12 +70,22 @@ const userInfo = reactive({
   password: loginConfig.value.password,
 })
 
-const handleSubmit = async ({ errors, values }: { errors: Record<string, ValidatedError> | undefined; values: Record<string, any> }) => {
+const handleSubmit = async ({
+  errors,
+  values,
+}: {
+  errors: Record<string, ValidatedError> | undefined
+  values: Record<string, string>
+}) => {
   if (loading.value) return
   if (!errors) {
     setLoading(true)
     try {
-      await userStore.login(values as LoginData)
+      const loginData: LoginData = {
+        username: values.username,
+        password: values.password,
+      }
+      await userStore.login(loginData)
       const { redirect, ...othersQuery } = router.currentRoute.value.query
       router.push({
         name: (redirect as string) || 'Workplace',
