@@ -15,12 +15,10 @@
   </div>
 </template>
 
-<script lang="ts" setup></script>
-
-<script lang="ts">
-export default {
-  name: '404',
-}
+<script lang="ts" setup>
+defineOptions({
+  name: 'Error404',
+})
 </script>
 
 <style scoped lang="less">

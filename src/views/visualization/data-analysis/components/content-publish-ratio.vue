@@ -7,17 +7,16 @@
       <template #extra>
         <a-link>{{ $t('workplace.viewMore') }}</a-link>
       </template>
-      <Chart style="width: 100%; height: 347px" :option="chartOption" />
+      <Chart v-if="chartOption" style="width: 100%; height: 347px" :option="chartOption" />
     </a-card>
   </a-spin>
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { ToolTipFormatterParams } from '@/types/echarts'
 import useLoading from '@/hooks/loading'
 import { queryContentPublish, ContentPublishRecord } from '@/api/visualization'
-import useChartOption from '@/hooks/chart-option'
 
 const tooltipItemsHtmlString = (items: ToolTipFormatterParams[]) => {
   return items
@@ -42,7 +41,9 @@ const xAxis = ref<string[]>([])
 const textChartsData = ref<number[]>([])
 const imgChartsData = ref<number[]>([])
 const videoChartsData = ref<number[]>([])
-const { chartOption } = useChartOption((isDark) => {
+
+const chartOption = computed(() => {
+  if (xAxis.value.length === 0) return null
   return {
     grid: {
       left: '4%',
@@ -62,7 +63,7 @@ const { chartOption } = useChartOption((isDark) => {
       data: xAxis.value,
       axisLine: {
         lineStyle: {
-          color: isDark ? '#3f3f3f' : '#A9AEB8',
+          color: '#A9AEB8',
         },
       },
       axisTick: {
@@ -87,18 +88,18 @@ const { chartOption } = useChartOption((isDark) => {
       },
       splitLine: {
         lineStyle: {
-          color: isDark ? '#3F3F3F' : '#E5E6EB',
+          color: '#E5E6EB',
         },
       },
     },
     tooltip: {
       show: true,
       trigger: 'axis',
-      formatter(params) {
-        const [firstElement] = params as ToolTipFormatterParams[]
+      formatter(params: ToolTipFormatterParams[]) {
+        const [firstElement] = params
         return `<div>
             <p class="tooltip-title">${firstElement.axisValueLabel}</p>
-            ${tooltipItemsHtmlString(params as ToolTipFormatterParams[])}
+            ${tooltipItemsHtmlString(params)}
           </div>`
       },
       className: 'echarts-tooltip-diy',
@@ -110,21 +111,21 @@ const { chartOption } = useChartOption((isDark) => {
         stack: 'one',
         type: 'bar',
         barWidth: 16,
-        color: isDark ? '#4A7FF7' : '#246EFF',
+        color: '#246EFF',
       },
       {
         name: '图文类',
         data: imgChartsData.value,
         stack: 'one',
         type: 'bar',
-        color: isDark ? '#085FEF' : '#00B2FF',
+        color: '#00B2FF',
       },
       {
         name: '视频类',
         data: videoChartsData.value,
         stack: 'one',
         type: 'bar',
-        color: isDark ? '#01349F' : '#81E2FF',
+        color: '#81E2FF',
         itemStyle: {
           borderRadius: 2,
         },
@@ -132,6 +133,7 @@ const { chartOption } = useChartOption((isDark) => {
     ],
   }
 })
+
 const fetchData = async () => {
   setLoading(true)
   try {
@@ -142,8 +144,9 @@ const fetchData = async () => {
         textChartsData.value = el.y
       } else if (el.name === '图文类') {
         imgChartsData.value = el.y
+      } else if (el.name === '视频类') {
+        videoChartsData.value = el.y
       }
-      videoChartsData.value = el.y
     })
   } catch (err) {
     // you can report use errorHandler or other

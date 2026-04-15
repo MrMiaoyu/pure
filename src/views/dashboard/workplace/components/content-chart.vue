@@ -11,38 +11,24 @@
       <template #extra>
         <a-link>{{ $t('workplace.viewMore') }}</a-link>
       </template>
-      <Chart height="289px" :option="chartOption" />
+      <Chart v-if="chartOption" height="289px" :option="chartOption" />
     </a-card>
   </a-spin>
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { graphic } from 'echarts'
 import useLoading from '@/hooks/loading'
 import { queryContentData, ContentDataRecord } from '@/api/dashboard'
-import useChartOption from '@/hooks/chart-option'
 import { ToolTipFormatterParams } from '@/types/echarts'
-import { AnyObject } from '@/types/global'
 
-function graphicFactory(side: AnyObject) {
-  return {
-    type: 'text',
-    bottom: '8',
-    ...side,
-    style: {
-      text: '',
-      textAlign: 'center',
-      fill: '#4E5969',
-      fontSize: 12,
-    },
-  }
-}
 const { loading, setLoading } = useLoading(true)
 const xAxis = ref<string[]>([])
 const chartsData = ref<number[]>([])
-const graphicElements = ref([graphicFactory({ left: '2.6%' }), graphicFactory({ right: 0 })])
-const { chartOption } = useChartOption(() => {
+
+const chartOption = computed(() => {
+  if (xAxis.value.length === 0) return null
   return {
     grid: {
       left: '2.6%',
@@ -57,7 +43,7 @@ const { chartOption } = useChartOption(() => {
       boundaryGap: false,
       axisLabel: {
         color: '#4E5969',
-        formatter(value: number, idx: number) {
+        formatter(value: string, idx: number) {
           if (idx === 0) return ''
           if (idx === xAxis.value.length - 1) return ''
           return `${value}`
@@ -94,8 +80,8 @@ const { chartOption } = useChartOption(() => {
         show: false,
       },
       axisLabel: {
-        formatter(value: any, idx: number) {
-          if (idx === 0) return value
+        formatter(value: string | number, idx: number) {
+          if (idx === 0) return String(value)
           return `${value}k`
         },
       },
@@ -109,8 +95,8 @@ const { chartOption } = useChartOption(() => {
     },
     tooltip: {
       trigger: 'axis',
-      formatter(params) {
-        const [firstElement] = params as ToolTipFormatterParams[]
+      formatter(params: ToolTipFormatterParams[]) {
+        const [firstElement] = params
         return `<div>
             <p class="tooltip-title">${firstElement.axisValueLabel}</p>
             <div class="content-panel"><span>总内容量</span><span class="tooltip-value">${(
@@ -121,14 +107,36 @@ const { chartOption } = useChartOption(() => {
       className: 'echarts-tooltip-diy',
     },
     graphic: {
-      elements: graphicElements.value,
+      elements: [
+        {
+          type: 'text',
+          left: '2.6%',
+          bottom: '8',
+          style: {
+            text: xAxis.value[0] || '',
+            textAlign: 'center',
+            fill: '#4E5969',
+            fontSize: 12,
+          },
+        },
+        {
+          type: 'text',
+          right: '0',
+          bottom: '8',
+          style: {
+            text: xAxis.value[xAxis.value.length - 1] || '',
+            textAlign: 'center',
+            fill: '#4E5969',
+            fontSize: 12,
+          },
+        },
+      ],
     },
     series: [
       {
         data: chartsData.value,
         type: 'line',
         smooth: true,
-        // symbol: 'circle',
         symbolSize: 12,
         emphasis: {
           focus: 'series',
@@ -171,20 +179,19 @@ const { chartOption } = useChartOption(() => {
     ],
   }
 })
+
 const fetchData = async () => {
   setLoading(true)
   try {
     const { data: chartData } = await queryContentData()
-    chartData.forEach((el: ContentDataRecord, idx: number) => {
-      xAxis.value.push(el.x)
-      chartsData.value.push(el.y)
-      if (idx === 0) {
-        graphicElements.value[0].style.text = el.x
-      }
-      if (idx === chartData.length - 1) {
-        graphicElements.value[1].style.text = el.x
-      }
+    const xAxisData: string[] = []
+    const yAxisData: number[] = []
+    chartData.forEach((el: ContentDataRecord) => {
+      xAxisData.push(el.x)
+      yAxisData.push(el.y)
     })
+    xAxis.value = xAxisData
+    chartsData.value = yAxisData
   } catch (err) {
     // you can report use errorHandler or other
   } finally {

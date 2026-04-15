@@ -1,11 +1,15 @@
 import type { RouteRecordNormalized } from 'vue-router'
 
-const modules = import.meta.glob('./modules/*.ts', { eager: true })
-const externalModules = import.meta.glob('./externalModules/*.ts', {
+interface RouteModule {
+  default: RouteRecordNormalized | RouteRecordNormalized[]
+}
+
+const modules: Record<string, RouteModule> = import.meta.glob('./modules/*.ts', { eager: true })
+const externalModules: Record<string, RouteModule> = import.meta.glob('./externalModules/*.ts', {
   eager: true,
 })
 
-function formatModules(_modules: any, result: RouteRecordNormalized[]) {
+function formatModules(_modules: Record<string, RouteModule>, result: RouteRecordNormalized[]) {
   Object.keys(_modules).forEach((key) => {
     const defaultModule = _modules[key].default
     if (!defaultModule) return

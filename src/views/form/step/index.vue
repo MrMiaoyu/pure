@@ -72,12 +72,10 @@ const changeStep = (direction: string | number, model: BaseInfoModel | ChannelIn
     step.value -= 1
   }
 }
-</script>
 
-<script lang="ts">
-export default {
+defineOptions({
   name: 'Step',
-}
+})
 </script>
 
 <style scoped lang="less">

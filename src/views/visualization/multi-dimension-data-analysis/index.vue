@@ -23,12 +23,10 @@ import DataChainGrowth from './components/data-chain-growth.vue'
 import UserActions from './components/user-actions.vue'
 import ContentTypeDistribution from './components/content-type-distribution.vue'
 import ContentPublishingSource from './components/content-publishing-source.vue'
-</script>
 
-<script lang="ts">
-export default {
+defineOptions({
   name: 'MultiDimensionDataAnalysis',
-}
+})
 </script>
 
 <style scoped lang="less">

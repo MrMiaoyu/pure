@@ -10,7 +10,7 @@
         </a-typography-text>
       </div>
       <div class="chart">
-        <Chart :option="chartOption" />
+        <Chart v-if="chartOption" :option="chartOption" />
       </div>
     </a-card>
   </a-spin>
@@ -20,7 +20,6 @@
 import { computed, ref } from 'vue'
 import useLoading from '@/hooks/loading'
 import { queryDataChainGrowth, DataChainGrowth } from '@/api/visualization'
-import useChartOption from '@/hooks/chart-option'
 
 const props = defineProps({
   title: {
@@ -40,8 +39,10 @@ const { loading, setLoading } = useLoading(true)
 const count = ref(0)
 const growth = ref(100)
 const isUp = computed(() => growth.value > 50)
-const chartData = ref<any>([])
-const { chartOption } = useChartOption(() => {
+const chartData = ref<{ value: number; itemStyle?: { color: string } }[] | number[]>([])
+
+const chartOption = computed(() => {
+  if (chartData.value.length === 0) return null
   return {
     grid: {
       left: 0,
@@ -82,24 +83,28 @@ const { chartOption } = useChartOption(() => {
     ],
   }
 })
+
 const fetchData = async (params: DataChainGrowth) => {
   try {
+    setLoading(true)
     const { data } = await queryDataChainGrowth(params)
     const { chartData: resChartData } = data
     count.value = data.count
     growth.value = data.growth
+    const newChartData: { value: number; itemStyle?: { color: string } }[] | number[] = []
     resChartData.data.value.forEach((el, idx) => {
       if (props.chartType === 'bar') {
-        chartData.value.push({
+        newChartData.push({
           value: el,
           itemStyle: {
             color: idx % 2 ? '#468DFF' : '#86DF6C',
           },
         })
       } else {
-        chartData.value.push(el)
+        newChartData.push(el)
       }
     })
+    chartData.value = newChartData
   } catch (err) {
     // you can report use errorHandler or other
   } finally {

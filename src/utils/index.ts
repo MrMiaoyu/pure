@@ -1,6 +1,11 @@
 type TargetContext = '_self' | '_parent' | '_blank' | '_top'
 
-export const openWindow = (url: string, opts?: { target?: TargetContext; [key: string]: any }) => {
+interface OpenWindowOptions {
+  target?: TargetContext
+  [key: string]: string | number | boolean | TargetContext | undefined
+}
+
+export const openWindow = (url: string, opts?: OpenWindowOptions) => {
   const { target = '_blank', ...others } = opts || {}
   window.open(
     url,
