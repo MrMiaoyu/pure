@@ -191,6 +191,10 @@ import type { TableColumnData } from '@arco-design/web-vue/es/table/interface'
 import cloneDeep from 'lodash/cloneDeep'
 import Sortable from 'sortablejs'
 
+defineOptions({
+  name: 'SearchTable',
+})
+
 type SizeProps = 'mini' | 'small' | 'medium' | 'large'
 type Column = TableColumnData & { checked?: true }
 
@@ -389,12 +393,6 @@ watch(
   },
   { deep: true, immediate: true }
 )
-</script>
-
-<script lang="ts">
-export default {
-  name: 'SearchTable',
-}
 </script>
 
 <style scoped lang="less">

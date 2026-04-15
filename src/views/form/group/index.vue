@@ -172,12 +172,10 @@ const onSubmitClick = async () => {
     setLoading(false)
   }, 1000)
 }
-</script>
 
-<script lang="ts">
-export default {
+defineOptions({
   name: 'Group',
-}
+})
 </script>
 
 <style scoped lang="less">

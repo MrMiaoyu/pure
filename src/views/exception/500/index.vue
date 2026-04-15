@@ -10,12 +10,10 @@
   </div>
 </template>
 
-<script lang="ts" setup></script>
-
-<script lang="ts">
-export default {
-  name: '500',
-}
+<script lang="ts" setup>
+defineOptions({
+  name: 'Error500',
+})
 </script>
 
 <style scoped lang="less">

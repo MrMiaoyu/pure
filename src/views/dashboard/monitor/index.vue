@@ -29,12 +29,10 @@ import DataStatistic from './components/data-statistic.vue'
 import StudioStatus from './components/studio-status.vue'
 import QuickOperation from './components/quick-operation.vue'
 import StudioInformation from './components/studio-information.vue'
-</script>
 
-<script lang="ts">
-export default {
+defineOptions({
   name: 'Monitor',
-}
+})
 </script>
 
 <style scoped lang="less">

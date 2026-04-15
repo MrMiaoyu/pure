@@ -1,5 +1,5 @@
 <template>
-  <VCharts v-if="renderChart" :option="options" :autoresize="autoResize" :style="{ width, height }" />
+  <VCharts v-if="renderChart" :option="option" :autoresize="autoResize" :style="{ width, height }" />
 </template>
 
 <script lang="ts" setup>
@@ -8,7 +8,7 @@ import VCharts from 'vue-echarts'
 // import { useAppStore } from '@/store';
 
 defineProps({
-  options: {
+  option: {
     type: Object,
     default() {
       return {}

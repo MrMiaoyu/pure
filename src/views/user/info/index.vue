@@ -33,12 +33,10 @@ import LatestNotification from './components/latest-notification.vue'
 import MyProject from './components/my-project.vue'
 import LatestActivity from './components/latest-activity.vue'
 import MyTeam from './components/my-team.vue'
-</script>
 
-<script lang="ts">
-export default {
+defineOptions({
   name: 'Info',
-}
+})
 </script>
 
 <style scoped lang="less">

@@ -12,14 +12,13 @@
           </a-statistic>
         </a-col>
       </a-row>
-      <Chart style="height: 328px; margin-top: 20px" :option="chartOption" />
+      <Chart v-if="chartOption" style="height: 328px; margin-top: 20px" :option="chartOption" />
     </a-card>
   </a-spin>
 </template>
 
 <script lang="ts" setup>
 import { queryDataOverview } from '@/api/visualization'
-import useChartOption from '@/hooks/chart-option'
 import useLoading from '@/hooks/loading'
 import useThemes from '@/hooks/themes'
 import { ToolTipFormatterParams } from '@/types/echarts'
@@ -118,7 +117,9 @@ const contentProductionData = ref<number[]>([])
 const contentClickData = ref<number[]>([])
 const contentExposureData = ref<number[]>([])
 const activeUsersData = ref<number[]>([])
-const { chartOption } = useChartOption((dark) => {
+
+const chartOption = computed(() => {
+  if (xAxis.value.length === 0) return null
   return {
     grid: {
       left: '2.6%',
@@ -169,17 +170,17 @@ const { chartOption } = useChartOption((dark) => {
       },
       splitLine: {
         lineStyle: {
-          color: dark ? '#2E2E30' : '#F2F3F5',
+          color: isDark.value ? '#2E2E30' : '#F2F3F5',
         },
       },
     },
     tooltip: {
       trigger: 'axis',
-      formatter(params) {
-        const [firstElement] = params as ToolTipFormatterParams[]
+      formatter(params: ToolTipFormatterParams[]) {
+        const [firstElement] = params
         return `<div>
             <p class="tooltip-title">${firstElement.axisValueLabel}</p>
-            ${tooltipItemsHtmlString(params as ToolTipFormatterParams[])}
+            ${tooltipItemsHtmlString(params)}
           </div>`
       },
       className: 'echarts-tooltip-diy',
@@ -218,6 +219,7 @@ const { chartOption } = useChartOption((dark) => {
     ],
   }
 })
+
 const fetchData = async () => {
   setLoading(true)
   try {
@@ -230,8 +232,9 @@ const fetchData = async () => {
         contentClickData.value = el.value
       } else if (el.name === '内容曝光量') {
         contentExposureData.value = el.value
+      } else if (el.name === '活跃用户数') {
+        activeUsersData.value = el.value
       }
-      activeUsersData.value = el.value
     })
   } catch (err) {
     // you can report use errorHandler or other
@@ -248,21 +251,14 @@ fetchData()
     color: rgb(var(--gray-10));
     font-weight: bold;
   }
-  .arco-statistic-value {
-    display: flex;
-    align-items: center;
-  }
 }
 .statistic-prefix {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 32px;
   height: 32px;
   margin-right: 8px;
-  color: var(--color-white);
-  font-size: 16px;
-  line-height: 32px;
-  text-align: center;
-  vertical-align: middle;
-  border-radius: 6px;
+  border-radius: 4px;
 }
 </style>

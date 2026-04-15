@@ -63,12 +63,10 @@ const fetchPreData = async () => {
 }
 fetchCurrentData()
 fetchPreData()
-</script>
 
-<script lang="ts">
-export default {
+defineOptions({
   name: 'Basic',
-}
+})
 </script>
 
 <style scoped lang="less">
